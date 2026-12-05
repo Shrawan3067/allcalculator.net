@@ -122,54 +122,22 @@ export default function Page() {
   const related = getRelatedCalculators("loan-calculator").slice(0, 8);
 
   return (
-    <div className="w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 pb-16 sm:pb-24">
+    <div className="w-full min-w-0 mx-auto px-4 sm:px-6 lg:px-8 pb-16">
       {/* Schema Injection */}
       <JsonLd data={LOAN_CALCULATOR_SCHEMA} />
 
-      <main>
-        {/* Header Section */}
-        <header className="relative rounded-2xl sm:rounded-3xl border border-slate-200/80 dark:border-slate-800 bg-white/70 dark:bg-slate-900/60 backdrop-blur-sm p-6 sm:p-8 lg:p-10 mb-8 sm:mb-10 overflow-hidden shadow-xs">
-          <div className="pointer-events-none absolute inset-0">
-            <div
-              className="absolute -top-20 -left-10 w-72 h-72 rounded-full opacity-[0.08] dark:opacity-[0.04] blur-3xl"
-              style={{
-                background:
-                  "radial-gradient(circle, #10b981 0%, transparent 70%)",
-              }}
-              aria-hidden="true"
-            />
-            <div
-              className="absolute bottom-0 right-0 w-80 h-80 rounded-full opacity-[0.07] dark:opacity-[0.03] blur-3xl"
-              style={{
-                background:
-                  "radial-gradient(circle, #6366f1 0%, transparent 70%)",
-              }}
-              aria-hidden="true"
-            />
-          </div>
-
-          <div className="relative z-10 max-w-4xl">
-            <div className="inline-flex items-center gap-2 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/70 dark:border-emerald-900/60 text-emerald-700 dark:text-emerald-300 text-xs font-semibold px-3 py-1 rounded-full mb-3.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span>US Standard Loan Calculator · 100% Private</span>
-            </div>
-
-            <h1 className="text-[clamp(2rem,4.5vw,3rem)] font-extrabold text-slate-900 dark:text-white tracking-tight leading-[1.12] mb-3 flex items-center gap-3 flex-wrap">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-950/80 border border-emerald-200 dark:border-emerald-800/80 flex items-center justify-center flex-shrink-0 text-emerald-600 dark:text-emerald-400">
-                <i
-                  className="fas fa-hand-holding-usd text-lg sm:text-xl"
-                  aria-hidden="true"
-                />
-              </div>
-              <span>
-                Loan{" "}
-                <span className="bg-gradient-to-r from-emerald-600 via-teal-600 to-indigo-600 dark:from-emerald-400 dark:via-teal-400 dark:to-indigo-400 bg-clip-text text-transparent">
-                  Calculator
-                </span>
+      <main className="max-w-7xl w-full min-w-0 mx-auto space-y-8">
+        {/* ——— HERO HEADER ——— */}
+        <header className="relative pt-6 pb-4 border-b border-slate-200/80 dark:border-slate-800/80">
+          <div className="space-y-3">
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight flex items-center gap-2.5 sm:gap-3">
+              <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-indigo-600 dark:bg-indigo-500 text-white flex items-center justify-center text-base sm:text-lg shadow-sm flex-shrink-0">
+                <i className="fas fa-hand-holding-usd" aria-hidden="true" />
               </span>
+              <span>Loan Calculator</span>
             </h1>
 
-            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-3xl">
+            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-3xl leading-relaxed">
               Calculate your exact monthly payments, total interest costs, and
               full amortization schedule. Adjust terms, compare bi-weekly vs.
               monthly payments, or simulate extra monthly payments to see how
@@ -181,7 +149,7 @@ export default function Page() {
         {/* Interactive Calculator Tool */}
         <section
           aria-label="Interactive Loan Calculator"
-          className="mb-14 sm:mb-20"
+          className="w-full min-w-0"
         >
           <LoanCalculatorPage />
         </section>
@@ -189,7 +157,7 @@ export default function Page() {
         {/* Authoritative SEO Article */}
         <section
           aria-label="Loan Information and Educational Guide"
-          className="mb-16"
+          className="w-full min-w-0"
         >
           <LoanCalculatorArticle />
         </section>
@@ -197,7 +165,7 @@ export default function Page() {
         {/* Related Calculators */}
         <section
           aria-labelledby="related-heading"
-          className="mt-14 pt-10 border-t border-slate-200 dark:border-slate-800"
+          className="pt-8 border-t border-slate-200 dark:border-slate-800"
         >
           <div className="flex items-center justify-between mb-5">
             <h2

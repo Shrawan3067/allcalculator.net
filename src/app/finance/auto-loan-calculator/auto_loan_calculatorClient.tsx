@@ -69,7 +69,7 @@ function NumInput({
             const v = parseFloat(e.target.value);
             onChange(isNaN(v) ? 0 : v);
           }}
-          className={`w-full h-10.5 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/40 text-sm font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none transition-all duration-200 focus:bg-white dark:focus:bg-slate-850 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 dark:focus:border-indigo-400 ${
+          className={`w-full h-10.5 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 text-sm font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 [color-scheme:light] dark:[color-scheme:dark] outline-none transition-all duration-200 focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-indigo-500/20 dark:focus:ring-indigo-400/25 focus:border-indigo-500 dark:focus:border-indigo-400 ${
             prefix ? "pl-8" : "pl-3.5"
           } ${suffix ? (suffix.length > 2 ? "pr-16" : "pr-10") : "pr-3.5"}`}
         />
@@ -156,8 +156,8 @@ function StatPill({ label, value, sub, accent = false }: StatPillProps) {
     <div
       className={`rounded-2xl px-4 py-3.5 border transition-colors ${
         accent
-          ? "bg-indigo-50/80 dark:bg-indigo-950/45 border-indigo-200/70 dark:border-indigo-800/60"
-          : "bg-white/95 dark:bg-slate-900/90 border-slate-200/90 dark:border-slate-800/90 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.04)]"
+          ? "bg-indigo-50/80 dark:bg-indigo-950/45 border-indigo-200/70 dark:border-indigo-800/60 shadow-[0_2px_10px_-4px_rgba(79,70,229,0.08)] dark:shadow-[0_4px_14px_-6px_rgba(0,0,0,0.45)]"
+          : "bg-white/95 dark:bg-slate-900/90 border-slate-200/90 dark:border-slate-800/90 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.04)] dark:shadow-[0_4px_14px_-6px_rgba(0,0,0,0.45)]"
       }`}
     >
       <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
@@ -173,7 +173,7 @@ function StatPill({ label, value, sub, accent = false }: StatPillProps) {
         {value}
       </div>
       {sub && (
-        <div className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">
+        <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
           {sub}
         </div>
       )}
@@ -276,10 +276,10 @@ function PremiumDonut({ principal, interest, taxes, fees }: PremiumDonutProps) {
           )}
         </svg>
         <div className="absolute inset-0 flex items-center justify-center flex-col">
-          <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+          <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
             Total Cost
           </span>
-          <span className="text-base font-bold text-slate-800 dark:text-slate-100 tabular-nums">
+          <span className="text-base font-bold text-slate-900 dark:text-slate-100 tabular-nums">
             {fmtShort(total)}
           </span>
         </div>
@@ -664,7 +664,7 @@ export default function AutoLoanCalculator() {
       <div ref={resultRef} className="w-full min-w-0">
         <div className="grid grid-cols-1 lg:grid-cols-[360px_1fr] xl:grid-cols-[380px_1fr] gap-6 items-start w-full min-w-0">
           {/* ── LEFT: Single Parent Container for All Inputs (Decreased width, clean & uncluttered) ── */}
-          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 shadow-[0_1px_3px_rgba(0,0,0,0.04)] space-y-4 w-full min-w-0">
+          <div className="bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm rounded-2xl border border-slate-200/90 dark:border-slate-800/90 p-5 sm:p-6 shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)] dark:shadow-[0_8px_24px_-8px_rgba(0,0,0,0.45)] space-y-4 w-full min-w-0">
             <div className="flex items-center justify-between pb-3.5 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-3">
                 <div className="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-sm shadow-sm">
@@ -674,7 +674,7 @@ export default function AutoLoanCalculator() {
                   <h2 className="text-base font-bold text-slate-900 dark:text-white leading-tight">
                     Auto Loan Parameters
                   </h2>
-                  <p className="text-xs text-slate-400 dark:text-slate-500">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     Enter vehicle price, financing terms, and fees
                   </p>
                 </div>
@@ -775,7 +775,7 @@ export default function AutoLoanCalculator() {
                   id="taxDeductible"
                   checked={tradeInTaxDeductible}
                   onChange={(e) => setTradeInTaxDeductible(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 text-indigo-600 rounded border-slate-300 dark:border-slate-700 dark:bg-slate-800 focus:ring-indigo-500 cursor-pointer"
+                  className="mt-0.5 w-4 h-4 accent-indigo-600 dark:accent-indigo-500 text-indigo-600 rounded border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 [color-scheme:light] dark:[color-scheme:dark] focus:ring-indigo-500 cursor-pointer"
                 />
                 <div>
                   <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
@@ -1037,7 +1037,7 @@ export default function AutoLoanCalculator() {
                     color="amber"
                   />
                   <div className="p-5 space-y-3.5">
-                    <div className="p-3.5 rounded-xl bg-slate-50/80 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800">
+                    <div className="p-3.5 rounded-xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/60">
                       <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                         Over this{" "}
                         <span className="font-semibold text-slate-900 dark:text-white">

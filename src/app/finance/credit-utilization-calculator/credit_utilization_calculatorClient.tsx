@@ -1,29 +1,23 @@
 "use client";
 
-import { useEffect, useRef, useState, useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import CalculatorActions from "@/components/CalculatorActions";
 import { useCurrency } from "@/hooks/useCurrency";
 
-// ─── Shared Components ────────────────────────────────────────────────────────
+// ─── Shared Input Components ──────────────────────────────────────────────────
 
 interface LabelProps {
   children: React.ReactNode;
   htmlFor?: string;
-  sub?: string;
 }
 
-function Label({ children, htmlFor, sub }: LabelProps) {
+function Label({ children, htmlFor }: LabelProps) {
   return (
     <label
       htmlFor={htmlFor}
-      className="block text-[11px] font-semibold tracking-[0.08em] uppercase text-slate-500 dark:text-slate-400 mb-1.5"
+      className="block text-xs font-[500] tracking-wider text-slate-600 dark:text-slate-300 mb-1.5"
     >
       {children}
-      {sub && (
-        <span className="ml-1.5 font-normal normal-case text-slate-400 dark:text-slate-400">
-          {sub}
-        </span>
-      )}
     </label>
   );
 }
@@ -31,37 +25,35 @@ function Label({ children, htmlFor, sub }: LabelProps) {
 interface NumInputProps {
   id?: string;
   label?: string;
-  sub?: string;
   value: number | "";
-  onChange: (v: number | "") => void;
+  onChange: (v: number) => void;
   prefix?: string;
   suffix?: string;
+  step?: string;
   min?: string;
+  max?: string;
   placeholder?: string;
 }
 
 function NumInput({
   id,
   label,
-  sub,
   value,
   onChange,
   prefix,
   suffix,
+  step = "any",
   min = "0",
+  max,
   placeholder,
 }: NumInputProps) {
-  const [local, setLocal] = useState(value === "" ? "" : String(value));
+  const numVal = value === "" ? 0 : value;
   return (
     <div>
-      {label && (
-        <Label htmlFor={id} sub={sub}>
-          {label}
-        </Label>
-      )}
+      {label && <Label htmlFor={id}>{label}</Label>}
       <div className="relative group">
         {prefix && (
-          <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-sm font-semibold text-slate-400 dark:text-slate-400 group-focus-within:text-indigo-500 transition-colors">
+          <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-sm font-semibold text-slate-400 dark:text-slate-500 group-focus-within:text-indigo-600 dark:group-focus-within:text-indigo-400 transition-colors">
             {prefix}
           </span>
         )}
@@ -70,61 +62,25 @@ function NumInput({
           type="number"
           inputMode="decimal"
           min={min}
-          value={local}
+          max={max}
+          step={step}
           placeholder={placeholder}
+          value={value === "" || isNaN(numVal) ? "" : value}
           onChange={(e) => {
-            setLocal(e.target.value);
-            if (e.target.value === "") {
-              onChange("");
-            } else {
-              const v = parseFloat(e.target.value);
-              if (!isNaN(v)) onChange(v);
-            }
+            const v = parseFloat(e.target.value);
+            onChange(isNaN(v) ? 0 : v);
           }}
-          onBlur={() => {
-            if (local === "") {
-              onChange("");
-            } else {
-              const v = parseFloat(local);
-              if (!isNaN(v)) {
-                onChange(v);
-                setLocal(String(v));
-              } else {
-                setLocal(value === "" ? "" : String(value));
-              }
-            }
-          }}
-          className={`w-full h-10 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm font-medium text-slate-800 dark:text-slate-100 placeholder-slate-300 dark:placeholder-slate-700 outline-none transition-all focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 hover:border-slate-200 dark:hover:border-slate-600 ${
-            prefix ? "pl-8" : "pl-3"
-          } ${suffix ? "pr-10" : "pr-3"}`}
+          className={`w-full h-10 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 text-sm font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 [color-scheme:light] dark:[color-scheme:dark] outline-none transition-all duration-200 focus:ring-2 focus:ring-indigo-500/20 dark:focus:ring-indigo-400/25 focus:border-indigo-500 dark:focus:border-indigo-400 ${
+            prefix ? "pl-7" : "pl-3"
+          } ${suffix ? "pr-9" : "pr-3"}`}
         />
         {suffix && (
-          <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-sm font-medium text-slate-400 dark:text-slate-400">
+          <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-xs font-semibold text-slate-400 dark:text-slate-500 group-focus-within:text-indigo-600 dark:group-focus-within:text-indigo-400 transition-colors">
             {suffix}
           </span>
         )}
       </div>
     </div>
-  );
-}
-
-function TextInput({
-  value,
-  onChange,
-  placeholder,
-}: {
-  value: string;
-  onChange: (v: string) => void;
-  placeholder?: string;
-}) {
-  return (
-    <input
-      type="text"
-      value={value}
-      placeholder={placeholder}
-      onChange={(e) => onChange(e.target.value)}
-      className="w-full h-10 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm font-medium text-slate-800 dark:text-slate-100 placeholder-slate-300 dark:placeholder-slate-700 outline-none transition-all focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 hover:border-slate-200 dark:hover:border-slate-600 pl-3 pr-3"
-    />
   );
 }
 
@@ -136,89 +92,89 @@ interface SectionCardProps {
 function SectionCard({ children, className = "" }: SectionCardProps) {
   return (
     <div
-      className={`bg-white dark:bg-slate-900/80 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 overflow-hidden ${className}`}
+      className={`bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm rounded-2xl border border-slate-200/90 dark:border-slate-800/90 shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)] dark:shadow-[0_8px_24px_-8px_rgba(0,0,0,0.45)] overflow-hidden ${className}`}
     >
       {children}
     </div>
   );
 }
 
-type SectionHeadColor =
-  | "indigo"
-  | "amber"
-  | "emerald"
-  | "violet"
-  | "rose"
-  | "teal"
-  | "blue"
-  | "slate";
+type SectionHeadColor = "indigo" | "amber" | "emerald" | "violet";
 
 interface SectionHeadProps {
-  icon: string;
+  iconClass: string;
   title: string;
+  badge?: string;
   color?: SectionHeadColor;
 }
 
-function SectionHead({ icon, title, color = "indigo" }: SectionHeadProps) {
+function SectionHead({
+  iconClass,
+  title,
+  badge,
+  color = "indigo",
+}: SectionHeadProps) {
   const colors: Record<SectionHeadColor, string> = {
     indigo:
-      "bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400",
+      "bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400",
     amber:
-      "bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400",
+      "bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400",
     emerald:
-      "bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400",
+      "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400",
     violet:
-      "bg-violet-50 dark:bg-violet-900/20 text-violet-600 dark:text-violet-400",
-    rose: "bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400",
-    teal: "bg-teal-50 dark:bg-teal-900/20 text-teal-600 dark:text-teal-400",
-    blue: "bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400",
-    slate:
-      "bg-slate-100 dark:bg-slate-800/50 text-slate-600 dark:text-slate-400",
+      "bg-violet-50 dark:bg-violet-950/60 text-violet-600 dark:text-violet-400",
   };
   return (
-    <div className="flex items-center gap-3 px-5 py-3.5 border-b border-slate-100 dark:border-slate-800/60">
-      <span
-        className={`w-7 h-7 rounded-lg flex items-center justify-center text-sm ${colors[color]}`}
-      >
-        {icon}
-      </span>
-      <span className="text-sm font-semibold text-slate-800 dark:text-slate-100">
-        {title}
-      </span>
+    <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-100 dark:border-slate-800">
+      <div className="flex items-center gap-2.5">
+        <span
+          className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs ${colors[color]}`}
+        >
+          <i className={`fas ${iconClass}`} aria-hidden="true" />
+        </span>
+        <span className="text-sm font-bold text-slate-900 dark:text-white">
+          {title}
+        </span>
+      </div>
+      {badge && (
+        <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full">
+          {badge}
+        </span>
+      )}
     </div>
   );
 }
 
 interface StatPillProps {
   label: string;
-  value: React.ReactNode;
+  value: string;
   sub?: string;
   accent?: boolean;
 }
 
-function StatPill({ label, value, sub, accent }: StatPillProps) {
+function StatPill({ label, value, sub, accent = false }: StatPillProps) {
   return (
     <div
-      className={`rounded-xl px-4 py-3 ${
+      className={`rounded-2xl px-4 py-3.5 border transition-colors ${
         accent
-          ? "bg-indigo-50 dark:bg-indigo-900/20"
-          : "bg-slate-50 dark:bg-slate-900/40"
+          ? "bg-indigo-50/80 dark:bg-indigo-950/45 border-indigo-200/70 dark:border-indigo-800/60 shadow-[0_2px_10px_-4px_rgba(79,70,229,0.08)] dark:shadow-[0_4px_14px_-6px_rgba(0,0,0,0.45)]"
+          : "bg-white/95 dark:bg-slate-900/90 border-slate-200/90 dark:border-slate-800/90 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.04)] dark:shadow-[0_4px_14px_-6px_rgba(0,0,0,0.45)]"
       }`}
     >
-      <div className="text-[10px] font-semibold uppercase tracking-[0.09em] text-slate-500 dark:text-slate-400 mb-0.5">
+      <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
         {label}
       </div>
       <div
-        className={`text-lg font-bold tabular-nums ${
+        className={`text-base sm:text-lg font-bold tabular-nums tracking-tight ${
           accent
             ? "text-indigo-600 dark:text-indigo-400"
-            : "text-slate-800 dark:text-slate-100"
+            : "text-slate-900 dark:text-white"
         }`}
       >
         {value}
       </div>
       {sub && (
-        <div className="text-[10px] text-slate-400 dark:text-slate-400 mt-0.5">
+        <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
           {sub}
         </div>
       )}
@@ -227,93 +183,124 @@ function StatPill({ label, value, sub, accent }: StatPillProps) {
 }
 
 interface PremiumDonutProps {
-  data: { label: string; val: number; color: string }[];
-  total: number;
+  usedBalance: number;
+  availableCredit: number;
+  totalLimit: number;
+  utilizationPct: number;
 }
 
-function PremiumDonut({ data, total }: PremiumDonutProps) {
-  const { fmt, fmtShort, symbol } = useCurrency();
-  const activeData = data.filter((d) => d.val > 0);
+function PremiumDonut({
+  usedBalance,
+  availableCredit,
+  totalLimit,
+  utilizationPct,
+}: PremiumDonutProps) {
+  const { fmt } = useCurrency();
+  if (totalLimit <= 0) return null;
 
-  if (total <= 0 || activeData.length === 0) return null;
+  const denom = Math.max(totalLimit, usedBalance);
+  const p1 = (usedBalance / denom) * 100;
+  const p2 = (availableCredit / denom) * 100;
 
   const r = 54;
   const circ = 2 * Math.PI * r;
-  const gap = 1.5;
+  const gap = p1 > 0 && p2 > 0 ? 1.5 : 0;
+  const d1 = (p1 / 100) * circ;
+  const d2 = (p2 / 100) * circ;
 
-  let currentOffset = 0;
-  const slices = activeData.map((d) => {
-    const p = (d.val / total) * 100;
-    const strokeDash = (p / 100) * circ;
-    const slice = {
-      ...d,
-      p,
-      strokeDash: Math.max(0, strokeDash - gap),
-      offset: -currentOffset,
-    };
-    currentOffset += strokeDash + gap;
-    return slice;
-  });
+  const off1 = 0;
+  const off2 = -(d1 + gap);
 
   return (
-    <div className="flex flex-col sm:flex-row items-center gap-8 p-6">
-      <div className="relative w-[130px] h-[130px] shrink-0">
+    <div className="flex flex-col sm:flex-row items-center gap-5 sm:gap-6 p-4 sm:p-5">
+      <div
+        className="relative flex-shrink-0"
+        style={{ width: 140, height: 140 }}
+      >
         <svg viewBox="0 0 130 130" className="w-full h-full -rotate-90">
           <circle
             cx="65"
             cy="65"
             r={r}
             fill="none"
+            stroke="currentColor"
             strokeWidth="14"
-            className="text-slate-100 dark:text-slate-800/80 stroke-current"
+            className="text-slate-100 dark:text-slate-800"
           />
-          {slices.map((slice, i) => (
+          {p1 > 0 && (
             <circle
-              key={i}
               cx="65"
               cy="65"
               r={r}
               fill="none"
-              stroke={slice.color}
+              stroke="#6366f1"
               strokeWidth="14"
-              strokeDasharray={`${slice.strokeDash} ${circ}`}
-              strokeDashoffset={slice.offset}
-              strokeLinecap="round"
-              className="transition-all duration-1000 ease-out"
+              strokeDasharray={`${Math.max(0, d1 - gap)} ${circ - Math.max(0, d1 - gap)}`}
+              strokeDashoffset={off1}
             />
-          ))}
+          )}
+          {p2 > 0 && (
+            <circle
+              cx="65"
+              cy="65"
+              r={r}
+              fill="none"
+              stroke="#10b981"
+              strokeWidth="14"
+              strokeDasharray={`${Math.max(0, d2 - gap)} ${circ - Math.max(0, d2 - gap)}`}
+              strokeDashoffset={off2}
+            />
+          )}
         </svg>
-        <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+        <div className="absolute inset-0 flex items-center justify-center flex-col">
+          <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
             Utilization
           </span>
-          <span className="text-xl font-black text-slate-800 dark:text-slate-100 tabular-nums">
-            {slices[0] && slices[0].label === "Balance"
-              ? slices[0].p.toFixed(1)
-              : "0.0"}
-            %
+          <span className="text-base font-bold text-slate-900 dark:text-slate-100 tabular-nums">
+            {utilizationPct.toFixed(1)}%
           </span>
         </div>
       </div>
 
-      <div className="flex-1 w-full space-y-4">
-        {slices.map((slice, i) => (
-          <div key={i} className="flex flex-col gap-1">
-            <div className="flex items-center justify-between text-sm">
-              <div className="flex items-center gap-2 font-medium text-slate-700 dark:text-slate-300">
+      <div className="space-y-3 flex-1 min-w-0 w-full">
+        {[
+          {
+            color: "bg-indigo-500",
+            label: "Used Balance",
+            val: usedBalance,
+            pct: p1,
+          },
+          {
+            color: "bg-emerald-500",
+            label: "Available Credit",
+            val: availableCredit,
+            pct: p2,
+          },
+        ].map(({ color, label, val, pct }) => (
+          <div key={label}>
+            <div className="flex justify-between text-xs mb-0.5">
+              <div className="flex items-center gap-1.5">
                 <span
-                  className="w-2.5 h-2.5 rounded-full"
-                  style={{ backgroundColor: slice.color }}
+                  className={`w-2 h-2 rounded-full flex-shrink-0 ${color}`}
                 />
-                {slice.label}
-              </div>
-              <div className="font-bold tabular-nums text-slate-800 dark:text-slate-100">
-                {symbol}
-                {fmt(slice.val)}{" "}
-                <span className="text-slate-400 dark:text-slate-500 font-normal ml-1">
-                  ({slice.p.toFixed(1)}%)
+                <span className="text-slate-600 dark:text-slate-300 font-medium">
+                  {label}
                 </span>
               </div>
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] text-slate-400 dark:text-slate-500 tabular-nums">
+                  {pct.toFixed(1)}%
+                </span>
+                <span className="font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
+                  {fmt(val, 0)}
+                </span>
+              </div>
+            </div>
+            <div className="h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <div
+                className={`h-full rounded-full ${color} transition-all duration-500`}
+                style={{ width: `${Math.min(100, pct)}%` }}
+              />
             </div>
           </div>
         ))}
@@ -321,6 +308,8 @@ function PremiumDonut({ data, total }: PremiumDonutProps) {
     </div>
   );
 }
+
+// ─── Domain Helpers ───────────────────────────────────────────────────────────
 
 type UtilizationStatus = "Excellent" | "Good" | "Fair" | "Poor" | "Very Poor";
 
@@ -332,55 +321,46 @@ function getStatus(pct: number): UtilizationStatus {
   return "Very Poor";
 }
 
-function getStatusColors(status: UtilizationStatus): {
-  bg: string;
-  text: string;
-  border: string;
-} {
+function getStatusBadgeClass(status: UtilizationStatus): string {
   switch (status) {
     case "Excellent":
-      return {
-        bg: "bg-emerald-50 dark:bg-emerald-900/20",
-        text: "text-emerald-700 dark:text-emerald-400",
-        border: "border-emerald-200 dark:border-emerald-800/50",
-      };
+      return "bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300";
     case "Good":
-      return {
-        bg: "bg-lime-50 dark:bg-lime-900/20",
-        text: "text-lime-700 dark:text-lime-400",
-        border: "border-lime-200 dark:border-lime-800/50",
-      };
+      return "bg-indigo-100 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-300";
     case "Fair":
-      return {
-        bg: "bg-amber-50 dark:bg-amber-900/20",
-        text: "text-amber-700 dark:text-amber-400",
-        border: "border-amber-200 dark:border-amber-800/50",
-      };
+      return "bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300";
     case "Poor":
-      return {
-        bg: "bg-orange-50 dark:bg-orange-900/20",
-        text: "text-orange-700 dark:text-orange-400",
-        border: "border-orange-200 dark:border-orange-800/50",
-      };
+      return "bg-orange-100 dark:bg-orange-950/60 text-orange-800 dark:text-orange-300";
     case "Very Poor":
-      return {
-        bg: "bg-rose-50 dark:bg-rose-900/20",
-        text: "text-rose-700 dark:text-rose-400",
-        border: "border-rose-200 dark:border-rose-800/50",
-      };
+      return "bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300";
+  }
+}
+
+function getStatusTextClass(status: UtilizationStatus): string {
+  switch (status) {
+    case "Excellent":
+      return "text-emerald-600 dark:text-emerald-400";
+    case "Good":
+      return "text-indigo-600 dark:text-indigo-400";
+    case "Fair":
+      return "text-amber-600 dark:text-amber-400";
+    case "Poor":
+      return "text-orange-600 dark:text-orange-400";
+    case "Very Poor":
+      return "text-rose-600 dark:text-rose-400";
   }
 }
 
 function getRecommendation(pct: number): string {
   if (pct <= 10)
-    return "Outstanding! Your utilization is in the optimal range. This has a very positive impact on your credit score.";
+    return "Outstanding! Your utilization is in the optimal range (under 10%), supporting peak credit scoring potential.";
   if (pct <= 30)
-    return "Great work! You're in the healthy range lenders and bureaus like to see. Keep balances here or lower.";
+    return "Healthy standing! You are within the widely recommended 30% threshold. Paying down closer to 1–9% can boost your score further.";
   if (pct <= 50)
-    return "Your utilization is moderate. Paying down balances toward 30% will meaningfully lift your credit score.";
+    return "Moderate utilization. Paying down balances toward 30% or lower will meaningfully reduce perceived credit risk.";
   if (pct <= 75)
-    return "Your utilization is high and likely hurting your credit score. Focus on paying down the highest-utilization cards first.";
-  return "Critical: very high utilization significantly damages your credit score. Pay down balances as soon as possible.";
+    return "High utilization that is likely weighing on your credit score. Prioritize paying down the highest-utilization cards first.";
+  return "Critical utilization level that heavily impacts credit scores. Focus on paying balances below 30% or requesting a limit increase.";
 }
 
 interface CardEntry {
@@ -390,26 +370,22 @@ interface CardEntry {
   balance: number | "";
 }
 
+const REFERENCE_TIERS: {
+  range: string;
+  status: UtilizationStatus;
+  impact: string;
+}[] = [
+  { range: "0% – 10%", status: "Excellent", impact: "Optimal score boost" },
+  { range: "11% – 30%", status: "Good", impact: "Positive / healthy standing" },
+  { range: "31% – 50%", status: "Fair", impact: "Moderate score drag" },
+  { range: "51% – 75%", status: "Poor", impact: "Significant score penalty" },
+  { range: "76% – 100%+", status: "Very Poor", impact: "Severe negative impact" },
+];
+
 // ─── MAIN COMPONENT ───────────────────────────────────────────────────────────
 
 export default function CreditUtilizationCalculatorPage() {
   const resultRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      const dataParam = params.get('data');
-      if (dataParam) {
-        try {
-          const data = JSON.parse(decodeURIComponent(dataParam));
-          if (data.cards !== undefined) setCards(data.cards);
-          // Remove query param from URL without refreshing
-          window.history.replaceState({}, '', window.location.pathname);
-        } catch(e) {}
-      }
-    }
-  }, []);
-
   const { fmt, symbol } = useCurrency();
 
   const [cards, setCards] = useState<CardEntry[]>([
@@ -417,48 +393,93 @@ export default function CreditUtilizationCalculatorPage() {
     { id: "2", name: "Card 2", limit: 5000, balance: 1500 },
   ]);
 
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const dataParam = params.get("data");
+    if (!dataParam) return;
+
+    const timer = window.setTimeout(() => {
+      try {
+        const data = JSON.parse(decodeURIComponent(dataParam));
+        if (Array.isArray(data.cards) && data.cards.length > 0) {
+          setCards(data.cards);
+        }
+        window.history.replaceState({}, "", window.location.pathname);
+      } catch {
+        // Ignore invalid shared URL payload
+      }
+    }, 0);
+
+    return () => window.clearTimeout(timer);
+  }, []);
+
   const addCard = () => {
     setCards((prev) => [
       ...prev,
       {
-        id: Date.now().toString(),
+        id: `${Date.now()}-${prev.length + 1}`,
         name: `Card ${prev.length + 1}`,
-        limit: 0,
+        limit: 5000,
         balance: 0,
       },
     ]);
   };
 
   const removeCard = (id: string) => {
-    setCards((prev) => prev.filter((c) => c.id !== id));
+    setCards((prev) => (prev.length > 1 ? prev.filter((c) => c.id !== id) : prev));
   };
 
-  const updateCard = (id: string, field: keyof CardEntry, value: any) => {
+  const updateCard = <K extends keyof CardEntry>(
+    id: string,
+    field: K,
+    value: CardEntry[K],
+  ) => {
     setCards((prev) =>
       prev.map((c) => (c.id === id ? { ...c, [field]: value } : c)),
     );
   };
 
   const result = useMemo(() => {
-    let totalLimit = 0;
-    let totalBalance = 0;
-    const activeCards = cards.map((c) => ({
-      ...c,
-      safeLimit: c.limit === "" ? 0 : c.limit,
-      safeBalance: c.balance === "" ? 0 : c.balance,
-    }));
-
-    activeCards.forEach((c) => {
-      totalLimit += c.safeLimit;
-      totalBalance += c.safeBalance;
+    const activeCards = cards.map((c, index) => {
+      const safeLimit = Math.max(0, c.limit === "" ? 0 : c.limit);
+      const safeBalance = Math.max(0, c.balance === "" ? 0 : c.balance);
+      const available = Math.max(0, safeLimit - safeBalance);
+      const pct =
+        safeLimit > 0 ? (safeBalance / safeLimit) * 100 : safeBalance > 0 ? 100 : 0;
+      const cardStatus = getStatus(pct);
+      return {
+        ...c,
+        displayName: c.name.trim() || `Card ${index + 1}`,
+        safeLimit,
+        safeBalance,
+        available,
+        pct,
+        status: cardStatus,
+      };
     });
 
+    const totalLimit = activeCards.reduce((sum, c) => sum + c.safeLimit, 0);
+    const totalBalance = activeCards.reduce((sum, c) => sum + c.safeBalance, 0);
     const totalAvailable = Math.max(0, totalLimit - totalBalance);
-    const overallPct = totalLimit > 0 ? (totalBalance / totalLimit) * 100 : 0;
+    const overallPct =
+      totalLimit > 0
+        ? (totalBalance / totalLimit) * 100
+        : totalBalance > 0
+          ? 100
+          : 0;
     const status = getStatus(overallPct);
 
     const toReachGood = Math.max(0, totalBalance - totalLimit * 0.3);
     const toReachExcellent = Math.max(0, totalBalance - totalLimit * 0.1);
+    const highestCard = activeCards.reduce(
+      (max, c) => (c.pct > (max?.pct ?? -1) ? c : max),
+      activeCards[0] as (typeof activeCards)[number] | undefined,
+    );
+    const highUtilCards = activeCards.filter((c) => c.pct > 30);
+    const overLimitCards = activeCards.filter(
+      (c) => c.safeLimit > 0 && c.safeBalance > c.safeLimit,
+    );
 
     return {
       totalLimit,
@@ -470,324 +491,523 @@ export default function CreditUtilizationCalculatorPage() {
       toReachGood,
       toReachExcellent,
       activeCards,
+      highestCard,
+      highUtilCards,
+      overLimitCards,
     };
   }, [cards]);
 
-  const statusColors = getStatusColors(result.status);
-
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 rounded-xl">
-      <div ref={resultRef} className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
-        {/* Top Dashboard */}
-        <div className="mb-6 space-y-5">
-          <SectionCard className={`border ${statusColors.border}`}>
-            <div
-              className={`p-6 sm:flex sm:justify-between sm:items-center sm:px-8 border-b ${statusColors.border} ${statusColors.bg}`}
-            >
-              <div>
-                <div
-                  className={`text-xs font-semibold uppercase tracking-wider mb-1 ${statusColors.text}`}
-                >
-                  Overall Credit Utilization
+    <div className="w-full">
+      <div ref={resultRef} className="w-full min-w-0">
+        <div className="grid grid-cols-1 lg:grid-cols-[360px_1fr] xl:grid-cols-[380px_1fr] gap-6 items-start w-full min-w-0">
+          {/* ── LEFT: Credit Card Accounts ── */}
+          <div className="bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm rounded-2xl border border-slate-200/90 dark:border-slate-800/90 p-5 sm:p-6 shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)] dark:shadow-[0_8px_24px_-8px_rgba(0,0,0,0.45)] space-y-4 w-full min-w-0">
+            <div className="flex items-center justify-between pb-3.5 border-b border-slate-100 dark:border-slate-800">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-sm shadow-sm">
+                  <i className="fas fa-credit-card" aria-hidden="true" />
                 </div>
-                <div
-                  className={`text-4xl font-black tabular-nums tracking-tight ${statusColors.text}`}
-                >
-                  {result.overallPct.toFixed(1)}%
-                </div>
-              </div>
-              <div className="mt-4 sm:mt-0 text-center sm:text-right">
-                <div
-                  className={`text-xs font-semibold uppercase tracking-wider mb-1 ${statusColors.text} opacity-80`}
-                >
-                  Status
-                </div>
-                <div
-                  className={`text-2xl font-bold uppercase tracking-widest ${statusColors.text}`}
-                >
-                  {result.status}
+                <div>
+                  <h2 className="text-base font-bold text-slate-900 dark:text-white leading-tight">
+                    Credit Card Accounts
+                  </h2>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Enter credit limits and current balances
+                  </p>
                 </div>
               </div>
+              <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 rounded-full">
+                {cards.length} {cards.length === 1 ? "card" : "cards"}
+              </span>
             </div>
 
-            <PremiumDonut
-              data={[
-                {
-                  label: "Balance",
-                  val: result.totalBalance,
-                  color: "#f43f5e",
-                }, // Rose
-                {
-                  label: "Available",
-                  val: result.totalAvailable,
-                  color: "#10b981",
-                }, // Emerald
-              ]}
-              total={result.totalLimit}
-            />
-
-            <div className="grid grid-cols-3 divide-x divide-slate-100 dark:divide-slate-800/60 border-t border-slate-100 dark:border-slate-800/60">
-              <div className="p-4 flex flex-col items-center text-center">
-                <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">
-                  Total Limit
-                </div>
-                <div className="text-lg font-bold text-slate-800 dark:text-slate-100">
-                  {symbol}
-                  {fmt(result.totalLimit)}
-                </div>
-              </div>
-              <div className="p-4 flex flex-col items-center text-center">
-                <div className="text-[10px] font-semibold uppercase tracking-wide text-rose-500 dark:text-rose-400 mb-1">
-                  Total Balance
-                </div>
-                <div className="text-lg font-bold text-rose-600 dark:text-rose-400">
-                  {symbol}
-                  {fmt(result.totalBalance)}
-                </div>
-              </div>
-              <div className="p-4 flex flex-col items-center text-center">
-                <div className="text-[10px] font-semibold uppercase tracking-wide text-emerald-500 dark:text-emerald-400 mb-1">
-                  Total Available
-                </div>
-                <div className="text-lg font-bold text-emerald-600 dark:text-emerald-400">
-                  {symbol}
-                  {fmt(result.totalAvailable)}
-                </div>
-              </div>
-            </div>
-          </SectionCard>
-
-          {/* Advice & Paydown Goals */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <SectionCard className={`border ${statusColors.border}`}>
-              <SectionHead
-                icon="💡"
-                title="Analysis & Recommendation"
-                color="indigo"
-              />
-              <div className="p-5">
-                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-medium">
-                  {result.recommendation}
-                </p>
-              </div>
-            </SectionCard>
-
-            <SectionCard>
-              <SectionHead icon="🎯" title="Paydown Targets" color="emerald" />
-              <div className="p-5 grid grid-cols-2 gap-4">
-                <StatPill
-                  label="To reach Good (<30%)"
-                  value={
-                    result.toReachGood > 0
-                      ? `${symbol}${fmt(result.toReachGood)}`
-                      : "Already Achieved!"
-                  }
-                  sub={result.toReachGood > 0 ? "Amount to pay off" : ""}
-                />
-                <StatPill
-                  label="To reach Excellent (<10%)"
-                  value={
-                    result.toReachExcellent > 0
-                      ? `${symbol}${fmt(result.toReachExcellent)}`
-                      : "Already Achieved!"
-                  }
-                  sub={result.toReachExcellent > 0 ? "Amount to pay off" : ""}
-                  accent
-                />
-              </div>
-            </SectionCard>
-          </div>
-        </div>
-
-        {/* Card Inputs */}
-        <div className="mb-6">
-          <SectionCard>
-            <SectionHead icon="💳" title="Your Credit Cards" color="blue" />
-            <div className="p-5 space-y-4">
-              {/* Desktop Headers */}
-              <div className="hidden sm:grid grid-cols-12 gap-4 px-2">
-                <div className="col-span-4 text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">
-                  Card Name
-                </div>
-                <div className="col-span-3 text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">
-                  Credit Limit
-                </div>
-                <div className="col-span-3 text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">
-                  Current Balance
-                </div>
-                <div className="col-span-2"></div>
-              </div>
-
-              <div className="space-y-4">
-                {cards.map((c, i) => (
+            <div className="space-y-3">
+              {cards.map((card, i) => {
+                const metrics = result.activeCards[i];
+                const cardPct = metrics ? metrics.pct : 0;
+                const cardStatus = metrics ? metrics.status : "Excellent";
+                return (
                   <div
-                    key={c.id}
-                    className="bg-slate-50 dark:bg-slate-900/40 p-4 sm:p-2 rounded-xl sm:rounded-none sm:bg-transparent border border-slate-200 dark:border-slate-800 sm:border-none flex flex-col sm:grid sm:grid-cols-12 gap-4 relative group"
+                    key={card.id}
+                    className="p-3.5 rounded-xl bg-slate-50/75 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 space-y-3"
                   >
-                    <div className="col-span-4">
-                      <div className="sm:hidden text-xs font-semibold uppercase text-slate-500 dark:text-slate-400 mb-1.5">
-                        Card Name
-                      </div>
-                      <TextInput
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        aria-label={`Card ${i + 1} name`}
                         placeholder={`Card ${i + 1}`}
-                        value={c.name}
-                        onChange={(v) => updateCard(c.id, "name", v)}
+                        value={card.name}
+                        onChange={(e) =>
+                          updateCard(card.id, "name", e.target.value)
+                        }
+                        className="flex-1 min-w-0 h-8.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 px-2.5 text-xs font-bold text-slate-900 dark:text-white placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
                       />
-                    </div>
-                    <div className="col-span-3">
-                      <div className="sm:hidden text-xs font-semibold uppercase text-slate-500 dark:text-slate-400 mb-1.5">
-                        Credit Limit
-                      </div>
-                      <NumInput
-                        value={c.limit}
-                        onChange={(v) => updateCard(c.id, "limit", v)}
-                        prefix={symbol}
-                        placeholder="0"
-                      />
-                    </div>
-                    <div className="col-span-3">
-                      <div className="sm:hidden text-xs font-semibold uppercase text-slate-500 dark:text-slate-400 mb-1.5">
-                        Current Balance
-                      </div>
-                      <NumInput
-                        value={c.balance}
-                        onChange={(v) => updateCard(c.id, "balance", v)}
-                        prefix={symbol}
-                        placeholder="0"
-                      />
-                    </div>
-                    <div className="col-span-2 flex items-center justify-end sm:justify-start">
+                      <span
+                        className={`text-[11px] font-bold px-2 py-0.5 rounded-full tabular-nums flex-shrink-0 ${getStatusBadgeClass(
+                          cardStatus,
+                        )}`}
+                      >
+                        {cardPct.toFixed(1)}%
+                      </span>
                       {cards.length > 1 && (
                         <button
-                          onClick={() => removeCard(c.id)}
-                          className="w-10 h-10 flex items-center justify-center rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/20 transition-colors"
-                          title="Remove Card"
+                          type="button"
+                          onClick={() => removeCard(card.id)}
+                          className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer flex-shrink-0"
+                          title="Remove card"
+                          aria-label={`Remove ${card.name || `Card ${i + 1}`}`}
                         >
-                          <i className="fas fa-trash-alt" />
+                          <i className="fas fa-trash-alt text-xs" />
                         </button>
                       )}
                     </div>
+
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <NumInput
+                        id={`limit-${card.id}`}
+                        label="Credit Limit"
+                        value={card.limit}
+                        onChange={(v) =>
+                          updateCard(card.id, "limit", Math.max(0, v))
+                        }
+                        prefix={symbol}
+                        min="0"
+                        step="500"
+                        placeholder="0"
+                      />
+                      <NumInput
+                        id={`balance-${card.id}`}
+                        label="Current Balance"
+                        value={card.balance}
+                        onChange={(v) =>
+                          updateCard(card.id, "balance", Math.max(0, v))
+                        }
+                        prefix={symbol}
+                        min="0"
+                        step="100"
+                        placeholder="0"
+                      />
+                    </div>
                   </div>
-                ))}
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={addCard}
+              className="w-full py-2.5 px-3.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200/70 dark:border-indigo-800/60 text-indigo-600 dark:text-indigo-400 text-xs font-semibold hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <i className="fas fa-plus text-[11px]" aria-hidden="true" />
+              Add Another Card
+            </button>
+
+            {/* Overall Status Feedback Pill */}
+            <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-slate-50/80 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800">
+              <div className="flex items-center gap-2">
+                <i
+                  className={`fas ${
+                    result.overallPct <= 30
+                      ? "fa-circle-check text-emerald-500"
+                      : "fa-circle-exclamation text-amber-500"
+                  } text-xs`}
+                  aria-hidden="true"
+                />
+                <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  Utilization Standing:
+                </span>
+              </div>
+              <span
+                className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${getStatusBadgeClass(
+                  result.status,
+                )}`}
+              >
+                {result.status} ({result.overallPct.toFixed(1)}%)
+              </span>
+            </div>
+          </div>
+
+          {/* ── RIGHT: Results & Insights ── */}
+          <div className="space-y-5 w-full min-w-0">
+            {/* Hero Utilization + Breakdown Donut */}
+            <SectionCard className="border-indigo-500/20 dark:border-indigo-400/20">
+              <div className="relative overflow-hidden bg-gradient-to-br from-indigo-600 via-indigo-600 to-blue-600 dark:from-indigo-950 dark:via-slate-900 dark:to-indigo-900/70 p-4 sm:p-6 text-white">
+                <div
+                  className="pointer-events-none absolute -top-16 -right-16 w-56 h-56 rounded-full opacity-20 blur-2xl"
+                  style={{
+                    background:
+                      "radial-gradient(circle, #ffffff 0%, transparent 70%)",
+                  }}
+                  aria-hidden="true"
+                />
+                <div className="relative z-10 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 sm:gap-4">
+                  <div className="min-w-0">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-indigo-100/80 mb-1">
+                      Overall Credit Utilization
+                    </div>
+                    <div className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold tabular-nums tracking-tight leading-none break-words">
+                      {result.overallPct.toFixed(1)}%
+                    </div>
+                  </div>
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 text-xs font-semibold text-white self-start sm:self-end">
+                    <i
+                      className={`fas ${
+                        result.overallPct <= 30
+                          ? "fa-shield-check text-emerald-300"
+                          : "fa-chart-line text-amber-300"
+                      } text-[11px]`}
+                      aria-hidden="true"
+                    />
+                    {result.status} Rating
+                  </div>
+                </div>
+
+                <div className="relative z-10 grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 pt-4 sm:pt-5 mt-4 sm:mt-5 border-t border-white/15">
+                  <div>
+                    <div className="text-[10px] text-indigo-100/75 uppercase tracking-wider font-semibold mb-0.5">
+                      Total Credit Limit
+                    </div>
+                    <div className="text-sm sm:text-base font-bold tabular-nums">
+                      {fmt(result.totalLimit, 0)}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] text-indigo-100/75 uppercase tracking-wider font-semibold mb-0.5">
+                      Total Balance
+                    </div>
+                    <div className="text-sm sm:text-base font-bold tabular-nums">
+                      {fmt(result.totalBalance, 0)}
+                    </div>
+                  </div>
+                  <div className="col-span-2 sm:col-span-1">
+                    <div className="text-[10px] text-indigo-100/75 uppercase tracking-wider font-semibold mb-0.5">
+                      Available Credit
+                    </div>
+                    <div className="text-sm sm:text-base font-bold tabular-nums">
+                      {fmt(result.totalAvailable, 0)}
+                    </div>
+                  </div>
+                </div>
               </div>
 
-              <button
-                onClick={addCard}
-                className="mt-4 px-4 py-2 bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 font-semibold text-sm rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-900/40 transition-colors flex items-center gap-2"
-              >
-                <i className="fas fa-plus" /> Add Another Card
-              </button>
-            </div>
-          </SectionCard>
-        </div>
+              <PremiumDonut
+                usedBalance={result.totalBalance}
+                availableCredit={result.totalAvailable}
+                totalLimit={result.totalLimit}
+                utilizationPct={result.overallPct}
+              />
+            </SectionCard>
 
-        {/* Utilization Reference Table */}
-        <SectionCard>
-          <SectionHead icon="ℹ️" title="Utilization Reference" color="slate" />
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm border-collapse">
-              <thead>
-                <tr className="bg-slate-50 dark:bg-slate-800/50">
-                  <th className="p-4 font-semibold text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-slate-800">
-                    Range
-                  </th>
-                  <th className="p-4 font-semibold text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-slate-800">
-                    Status
-                  </th>
-                  <th className="p-4 font-semibold text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-slate-800">
-                    Impact on Score
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/50 text-slate-700 dark:text-slate-300">
-                <tr
-                  className={
-                    result.status === "Excellent"
-                      ? "bg-emerald-50/50 dark:bg-emerald-900/10"
-                      : ""
-                  }
-                >
-                  <td className="p-4 font-mono font-medium">0% – 10%</td>
-                  <td className="p-4">
-                    <span className="text-emerald-600 dark:text-emerald-400 font-bold">
-                      Excellent
+            {/* 4 Key Metrics Grid */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <StatPill
+                label="Utilization Ratio"
+                value={`${result.overallPct.toFixed(1)}%`}
+                sub={`${result.status} standing`}
+                accent
+              />
+              <StatPill
+                label="Available Credit"
+                value={fmt(result.totalAvailable, 0)}
+                sub={`${Math.max(0, 100 - result.overallPct).toFixed(1)}% unused`}
+              />
+              <StatPill
+                label="To Reach Good (<30%)"
+                value={
+                  result.toReachGood > 0
+                    ? fmt(result.toReachGood, 0)
+                    : "Achieved"
+                }
+                sub={
+                  result.toReachGood > 0
+                    ? "Paydown needed"
+                    : "Within 30% target"
+                }
+              />
+              <StatPill
+                label="Optimal (<10%)"
+                value={
+                  result.toReachExcellent > 0
+                    ? fmt(result.toReachExcellent, 0)
+                    : "Achieved"
+                }
+                sub={
+                  result.toReachExcellent > 0
+                    ? "Paydown needed"
+                    : "Optimal range"
+                }
+              />
+            </div>
+
+            {/* Paydown Targets & Insights */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <SectionCard>
+                <SectionHead
+                  iconClass="fa-bullseye"
+                  title="Paydown Targets"
+                  color="indigo"
+                />
+                <div className="p-5">
+                  <div className="divide-y divide-slate-100 dark:divide-slate-800/70">
+                    <div className="flex justify-between py-2.5 first:pt-0 text-sm">
+                      <span className="text-slate-600 dark:text-slate-400">
+                        Total Credit Limit
+                      </span>
+                      <span className="font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                        {fmt(result.totalLimit)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between py-2.5 text-sm">
+                      <span className="text-slate-600 dark:text-slate-400">
+                        Current Total Balance
+                      </span>
+                      <span className="font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                        {fmt(result.totalBalance)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between py-2.5 text-sm text-emerald-600 dark:text-emerald-400">
+                      <span>Remaining Credit</span>
+                      <span className="font-semibold tabular-nums">
+                        {fmt(result.totalAvailable)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between py-2.5 text-sm">
+                      <span className="text-slate-600 dark:text-slate-400">
+                        Paydown for &le;30%
+                      </span>
+                      <span className="font-semibold tabular-nums text-indigo-600 dark:text-indigo-400">
+                        {result.toReachGood > 0
+                          ? fmt(result.toReachGood)
+                          : "Achieved"}
+                      </span>
+                    </div>
+                    <div className="flex justify-between py-2.5 text-sm">
+                      <span className="text-slate-600 dark:text-slate-400">
+                        Paydown for &le;10%
+                      </span>
+                      <span className="font-semibold tabular-nums text-indigo-600 dark:text-indigo-400">
+                        {result.toReachExcellent > 0
+                          ? fmt(result.toReachExcellent)
+                          : "Achieved"}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="mt-3 pt-3 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center text-sm font-bold text-slate-900 dark:text-white">
+                    <span>30% Max Target Balance</span>
+                    <span className="text-base tabular-nums text-indigo-600 dark:text-indigo-400">
+                      {fmt(result.totalLimit * 0.3)}
                     </span>
-                  </td>
-                  <td className="p-4">Very positive</td>
-                </tr>
-                <tr
-                  className={
-                    result.status === "Good"
-                      ? "bg-lime-50/50 dark:bg-lime-900/10"
-                      : ""
-                  }
-                >
-                  <td className="p-4 font-mono font-medium">11% – 30%</td>
-                  <td className="p-4">
-                    <span className="text-lime-600 dark:text-lime-400 font-bold">
-                      Good
-                    </span>
-                  </td>
-                  <td className="p-4">Positive</td>
-                </tr>
-                <tr
-                  className={
-                    result.status === "Fair"
-                      ? "bg-amber-50/50 dark:bg-amber-900/10"
-                      : ""
-                  }
-                >
-                  <td className="p-4 font-mono font-medium">31% – 50%</td>
-                  <td className="p-4">
-                    <span className="text-amber-600 dark:text-amber-400 font-bold">
-                      Fair
-                    </span>
-                  </td>
-                  <td className="p-4">Slightly negative</td>
-                </tr>
-                <tr
-                  className={
-                    result.status === "Poor"
-                      ? "bg-orange-50/50 dark:bg-orange-900/10"
-                      : ""
-                  }
-                >
-                  <td className="p-4 font-mono font-medium">51% – 75%</td>
-                  <td className="p-4">
-                    <span className="text-orange-600 dark:text-orange-400 font-bold">
-                      Poor
-                    </span>
-                  </td>
-                  <td className="p-4">Negative</td>
-                </tr>
-                <tr
-                  className={
-                    result.status === "Very Poor"
-                      ? "bg-rose-50/50 dark:bg-rose-900/10"
-                      : ""
-                  }
-                >
-                  <td className="p-4 font-mono font-medium">76% – 100%</td>
-                  <td className="p-4">
-                    <span className="text-rose-600 dark:text-rose-400 font-bold">
-                      Very Poor
-                    </span>
-                  </td>
-                  <td className="p-4">Very negative</td>
-                </tr>
-              </tbody>
-            </table>
+                  </div>
+                </div>
+              </SectionCard>
+
+              <SectionCard>
+                <SectionHead
+                  iconClass="fa-lightbulb"
+                  title="Score Insights"
+                  color="amber"
+                />
+                <div className="p-5 space-y-3.5">
+                  <div className="p-3.5 rounded-xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/60">
+                    <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                      {result.recommendation}
+                    </p>
+                  </div>
+
+                  {result.highUtilCards.length > 0 ? (
+                    <div className="p-3.5 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-900/50">
+                      <p className="text-xs sm:text-sm text-amber-800 dark:text-amber-300 leading-relaxed">
+                        <strong>Per-Card Watch:</strong>{" "}
+                        {result.highUtilCards.length}{" "}
+                        {result.highUtilCards.length === 1 ? "card is" : "cards are"}{" "}
+                        currently above 30% utilization
+                        {result.highestCard
+                          ? ` (${result.highestCard.displayName} is highest at ${result.highestCard.pct.toFixed(1)}%)`
+                          : ""}
+                        . Credit scoring models penalize high single-card ratios
+                        even if total utilization is low.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="p-3.5 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900/50">
+                      <p className="text-xs sm:text-sm text-emerald-800 dark:text-emerald-300 leading-relaxed">
+                        <strong>Individual Cards Clear:</strong> Every card in
+                        your portfolio is at or below 30% utilization, avoiding
+                        single-card ratio penalties.
+                      </p>
+                    </div>
+                  )}
+
+                  {result.overLimitCards.length > 0 && (
+                    <div className="bg-rose-50 dark:bg-rose-950/30 rounded-xl p-3.5 border border-rose-200/70 dark:border-rose-900/40">
+                      <p className="text-xs text-rose-700 dark:text-rose-300 font-medium leading-relaxed">
+                        <strong>Over-Limit Alert:</strong>{" "}
+                        {result.overLimitCards
+                          .map((c) => c.displayName)
+                          .join(", ")}{" "}
+                        exceeds its credit limit, which can trigger over-limit
+                        fees and steep score drops.
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </SectionCard>
+            </div>
+
+            {/* Per-Card Utilization Breakdown Table */}
+            <SectionCard>
+              <SectionHead
+                iconClass="fa-table-list"
+                title="Per-Card Utilization Breakdown"
+                badge={`${result.activeCards.length} ${
+                  result.activeCards.length === 1 ? "account" : "accounts"
+                }`}
+                color="indigo"
+              />
+              <div className="overflow-x-auto min-w-0 w-full max-w-full [-webkit-overflow-scrolling:touch]">
+                <table className="w-full border-collapse min-w-[560px] text-sm">
+                  <thead>
+                    <tr className="border-b border-slate-200 dark:border-slate-800">
+                      {[
+                        { label: "Card", align: "text-left" },
+                        { label: "Credit Limit", align: "text-right" },
+                        { label: "Balance", align: "text-right" },
+                        { label: "Available", align: "text-right" },
+                        { label: "Utilization", align: "text-right" },
+                        { label: "Status", align: "text-right" },
+                      ].map((h) => (
+                        <th
+                          key={h.label}
+                          className={`bg-slate-50/95 dark:bg-slate-800/95 text-slate-600 dark:text-slate-300 px-4 py-3 ${h.align} font-semibold uppercase whitespace-nowrap text-[11px] tracking-wider border-b border-slate-200 dark:border-slate-700`}
+                        >
+                          {h.label}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
+                    {result.activeCards.map((c) => (
+                      <tr
+                        key={c.id}
+                        className="bg-white dark:bg-slate-900/60 even:bg-slate-50/40 dark:even:bg-slate-900/30 hover:bg-indigo-50/60 dark:hover:bg-indigo-950/25 transition-colors"
+                      >
+                        <td className="px-4 py-2.5 text-slate-800 dark:text-slate-100 font-semibold whitespace-nowrap text-xs">
+                          {c.displayName}
+                        </td>
+                        <td className="px-4 py-2.5 text-right text-slate-600 dark:text-slate-300 whitespace-nowrap tabular-nums text-xs">
+                          {fmt(c.safeLimit, 0)}
+                        </td>
+                        <td className="px-4 py-2.5 text-right text-indigo-600 dark:text-indigo-400 font-semibold whitespace-nowrap tabular-nums text-xs">
+                          {fmt(c.safeBalance, 0)}
+                        </td>
+                        <td className="px-4 py-2.5 text-right text-emerald-600 dark:text-emerald-400 font-medium whitespace-nowrap tabular-nums text-xs">
+                          {fmt(c.available, 0)}
+                        </td>
+                        <td className="px-4 py-2.5 text-right text-slate-800 dark:text-slate-100 font-bold whitespace-nowrap tabular-nums text-xs">
+                          {c.pct.toFixed(1)}%
+                        </td>
+                        <td className="px-4 py-2.5 text-right whitespace-nowrap text-xs">
+                          <span
+                            className={`inline-block font-bold px-2 py-0.5 rounded-full text-[11px] ${getStatusBadgeClass(
+                              c.status,
+                            )}`}
+                          >
+                            {c.status}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </SectionCard>
+
+            {/* Utilization Reference Tiers */}
+            <SectionCard>
+              <SectionHead
+                iconClass="fa-layer-group"
+                title="Utilization Tiers & Score Impact"
+                color="emerald"
+              />
+              <div className="overflow-x-auto min-w-0 w-full max-w-full">
+                <table className="w-full border-collapse min-w-[440px] text-sm">
+                  <thead>
+                    <tr className="border-b border-slate-200 dark:border-slate-800">
+                      <th className="bg-slate-50/95 dark:bg-slate-800/95 text-slate-600 dark:text-slate-300 px-4 py-3 text-left font-semibold uppercase text-[11px] tracking-wider border-b border-slate-200 dark:border-slate-700">
+                        Range
+                      </th>
+                      <th className="bg-slate-50/95 dark:bg-slate-800/95 text-slate-600 dark:text-slate-300 px-4 py-3 text-left font-semibold uppercase text-[11px] tracking-wider border-b border-slate-200 dark:border-slate-700">
+                        Standing
+                      </th>
+                      <th className="bg-slate-50/95 dark:bg-slate-800/95 text-slate-600 dark:text-slate-300 px-4 py-3 text-left font-semibold uppercase text-[11px] tracking-wider border-b border-slate-200 dark:border-slate-700">
+                        Typical Score Impact
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
+                    {REFERENCE_TIERS.map((tier) => {
+                      const isCurrent = result.status === tier.status;
+                      return (
+                        <tr
+                          key={tier.status}
+                          className={`transition-colors ${
+                            isCurrent
+                              ? "bg-indigo-50/70 dark:bg-indigo-950/35"
+                              : "bg-white dark:bg-slate-900/60 even:bg-slate-50/40 dark:even:bg-slate-900/30"
+                          }`}
+                        >
+                          <td className="px-4 py-2.5 text-xs font-semibold tabular-nums text-slate-700 dark:text-slate-200">
+                            {tier.range}
+                          </td>
+                          <td className="px-4 py-2.5 text-xs">
+                            <span
+                              className={`font-bold ${getStatusTextClass(
+                                tier.status,
+                              )}`}
+                            >
+                              {tier.status}
+                            </span>
+                            {isCurrent && (
+                              <span className="ml-2 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300">
+                                Current
+                              </span>
+                            )}
+                          </td>
+                          <td className="px-4 py-2.5 text-xs text-slate-600 dark:text-slate-300">
+                            {tier.impact}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </SectionCard>
+
+            {/* Disclaimer Note */}
+            <footer className="px-5 py-3.5 bg-white/80 dark:bg-slate-900/70 rounded-2xl border border-slate-200/80 dark:border-slate-800/80">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                <strong className="text-slate-700 dark:text-slate-300 font-semibold">
+                  Note:
+                </strong>{" "}
+                Credit utilization typically accounts for about 30% of your FICO
+                Score. Issuers usually report statement balances once per month,
+                so paying balances down before the statement closing date lowers
+                your reported utilization.
+              </p>
+            </footer>
           </div>
-        </SectionCard>
-      
-        <CalculatorActions
-          calculatorId="credit-utilization-calculator"
-          calculatorName="Credit Utilization Calculator"
-          inputData={{ cards }}
-          resultData={result || {}}
-          resultRef={resultRef}
-        />
+        </div>
       </div>
+
+      <CalculatorActions
+        calculatorId="credit-utilization-calculator"
+        calculatorName="Credit Utilization Calculator"
+        inputData={{ cards }}
+        resultData={result || {}}
+        resultRef={resultRef}
+      />
     </div>
   );
 }

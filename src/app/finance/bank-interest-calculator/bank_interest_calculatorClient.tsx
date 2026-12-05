@@ -1,30 +1,23 @@
 "use client";
 
-import { useEffect, useRef, useState, useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import CalculatorActions from "@/components/CalculatorActions";
-import Link from "next/link";
 import { useCurrency } from "@/hooks/useCurrency";
 
-// ─── Shared Components ────────────────────────────────────────────────────────
+// ─── Shared Input Components ──────────────────────────────────────────────────
 
 interface LabelProps {
   children: React.ReactNode;
   htmlFor?: string;
-  sub?: string;
 }
 
-function Label({ children, htmlFor, sub }: LabelProps) {
+function Label({ children, htmlFor }: LabelProps) {
   return (
     <label
       htmlFor={htmlFor}
-      className="block text-[11px] font-semibold tracking-[0.08em] uppercase text-slate-500 dark:text-slate-400 mb-1.5"
+      className="block text-xs font-[500] tracking-wider text-slate-600 dark:text-slate-300 mb-1.5"
     >
       {children}
-      {sub && (
-        <span className="ml-1.5 font-normal normal-case text-slate-400 dark:text-slate-400">
-          {sub}
-        </span>
-      )}
     </label>
   );
 }
@@ -32,7 +25,6 @@ function Label({ children, htmlFor, sub }: LabelProps) {
 interface NumInputProps {
   id: string;
   label: string;
-  sub?: string;
   value: number;
   onChange: (v: number) => void;
   prefix?: string;
@@ -40,12 +32,12 @@ interface NumInputProps {
   step?: string;
   min?: string;
   max?: string;
+  placeholder?: string;
 }
 
 function NumInput({
   id,
   label,
-  sub,
   value,
   onChange,
   prefix,
@@ -53,15 +45,14 @@ function NumInput({
   step = "any",
   min = "0",
   max,
+  placeholder,
 }: NumInputProps) {
   return (
     <div>
-      <Label htmlFor={id} sub={sub}>
-        {label}
-      </Label>
+      <Label htmlFor={id}>{label}</Label>
       <div className="relative group">
         {prefix && (
-          <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-sm font-semibold text-slate-400 dark:text-slate-400 group-focus-within:text-indigo-500 transition-colors">
+          <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-sm font-semibold text-slate-400 dark:text-slate-500 group-focus-within:text-indigo-600 dark:group-focus-within:text-indigo-400 transition-colors">
             {prefix}
           </span>
         )}
@@ -72,77 +63,21 @@ function NumInput({
           min={min}
           max={max}
           step={step}
-          value={value}
+          placeholder={placeholder}
+          value={isNaN(value) ? "" : value}
           onChange={(e) => {
             const v = parseFloat(e.target.value);
-            if (!isNaN(v)) onChange(v);
+            onChange(isNaN(v) ? 0 : v);
           }}
-          className={`w-full h-10 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm font-medium text-slate-800 dark:text-slate-100 outline-none transition-all focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 hover:border-slate-200 dark:hover:border-slate-600 ${prefix ? "pl-8" : "pl-3"} ${suffix ? "pr-10" : "pr-3"}`}
+          className={`w-full h-10.5 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 text-sm font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 [color-scheme:light] dark:[color-scheme:dark] outline-none transition-all duration-200 focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-indigo-500/20 dark:focus:ring-indigo-400/25 focus:border-indigo-500 dark:focus:border-indigo-400 ${
+            prefix ? "pl-8" : "pl-3.5"
+          } ${suffix ? (suffix.length > 2 ? "pr-16" : "pr-10") : "pr-3.5"}`}
         />
         {suffix && (
-          <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-sm font-medium text-slate-400 dark:text-slate-400">
+          <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-xs font-semibold text-slate-400 dark:text-slate-500 group-focus-within:text-indigo-600 dark:group-focus-within:text-indigo-400 transition-colors">
             {suffix}
           </span>
         )}
-      </div>
-    </div>
-  );
-}
-
-interface SliderProps {
-  id: string;
-  label: string;
-  value: number;
-  onChange: (v: number) => void;
-  min: number;
-  max: number;
-  step: number;
-  format?: (v: number) => string;
-}
-
-function Slider({
-  id,
-  label,
-  value,
-  onChange,
-  min,
-  max,
-  step,
-  format,
-}: SliderProps) {
-  const raw = Math.min(Math.max(value, min), max);
-  const pct = max > min ? ((raw - min) / (max - min)) * 100 : 0;
-  return (
-    <div>
-      <div className="flex justify-between items-baseline mb-1.5">
-        <Label htmlFor={id}>{label}</Label>
-        <span className="text-sm font-bold text-indigo-600 dark:text-indigo-400 tabular-nums">
-          {format ? format(raw) : raw}
-        </span>
-      </div>
-      <div className="relative h-5 flex items-center">
-        <div className="absolute inset-x-0 h-1.5 rounded-full bg-slate-200 dark:bg-slate-900" />
-        <div
-          className="absolute left-0 h-1.5 rounded-full bg-indigo-500"
-          style={{ width: `${pct}%` }}
-        />
-        <input
-          id={id}
-          type="range"
-          min={min}
-          max={max}
-          step={step}
-          value={raw}
-          onChange={(e) => onChange(Number(e.target.value))}
-          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-          aria-valuenow={raw}
-          aria-valuemin={min}
-          aria-valuemax={max}
-        />
-        <div
-          className="absolute w-4 h-4 rounded-full bg-indigo-500 shadow-md border-2 border-white dark:border-slate-900 pointer-events-none"
-          style={{ left: `calc(${pct}% - 8px)` }}
-        />
       </div>
     </div>
   );
@@ -156,43 +91,55 @@ interface SectionCardProps {
 function SectionCard({ children, className = "" }: SectionCardProps) {
   return (
     <div
-      className={`bg-white dark:bg-slate-900/80 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 overflow-hidden ${className}`}
+      className={`bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm rounded-2xl border border-slate-200/90 dark:border-slate-800/90 shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)] dark:shadow-[0_8px_24px_-8px_rgba(0,0,0,0.45)] overflow-hidden ${className}`}
     >
       {children}
     </div>
   );
 }
 
-type SectionHeadColor = "indigo" | "amber" | "emerald" | "violet" | "rose";
+type SectionHeadColor = "indigo" | "amber" | "emerald" | "violet";
 
 interface SectionHeadProps {
-  icon: string;
+  iconClass: string;
   title: string;
+  badge?: string;
   color?: SectionHeadColor;
 }
 
-function SectionHead({ icon, title, color = "indigo" }: SectionHeadProps) {
+function SectionHead({
+  iconClass,
+  title,
+  badge,
+  color = "indigo",
+}: SectionHeadProps) {
   const colors: Record<SectionHeadColor, string> = {
     indigo:
-      "bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400",
+      "bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400",
     amber:
-      "bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400",
+      "bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400",
     emerald:
-      "bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400",
+      "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400",
     violet:
-      "bg-violet-50 dark:bg-violet-900/20 text-violet-600 dark:text-violet-400",
-    rose: "bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400",
+      "bg-violet-50 dark:bg-violet-950/60 text-violet-600 dark:text-violet-400",
   };
   return (
-    <div className="flex items-center gap-3 px-5 py-3.5 border-b border-slate-100 dark:border-slate-800/60">
-      <span
-        className={`w-7 h-7 rounded-lg flex items-center justify-center text-sm ${colors[color]}`}
-      >
-        {icon}
-      </span>
-      <span className="text-sm font-semibold text-slate-800 dark:text-slate-100">
-        {title}
-      </span>
+    <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-100 dark:border-slate-800">
+      <div className="flex items-center gap-2.5">
+        <span
+          className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs ${colors[color]}`}
+        >
+          <i className={`fas ${iconClass}`} aria-hidden="true" />
+        </span>
+        <span className="text-sm font-bold text-slate-900 dark:text-white">
+          {title}
+        </span>
+      </div>
+      {badge && (
+        <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full">
+          {badge}
+        </span>
+      )}
     </div>
   );
 }
@@ -207,18 +154,26 @@ interface StatPillProps {
 function StatPill({ label, value, sub, accent = false }: StatPillProps) {
   return (
     <div
-      className={`rounded-xl px-4 py-3 ${accent ? "bg-indigo-50 dark:bg-indigo-900/20" : "bg-slate-50 dark:bg-slate-900/40"}`}
+      className={`rounded-2xl px-4 py-3.5 border transition-colors ${
+        accent
+          ? "bg-indigo-50/80 dark:bg-indigo-950/45 border-indigo-200/70 dark:border-indigo-800/60 shadow-[0_2px_10px_-4px_rgba(79,70,229,0.08)] dark:shadow-[0_4px_14px_-6px_rgba(0,0,0,0.45)]"
+          : "bg-white/95 dark:bg-slate-900/90 border-slate-200/90 dark:border-slate-800/90 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.04)] dark:shadow-[0_4px_14px_-6px_rgba(0,0,0,0.45)]"
+      }`}
     >
-      <div className="text-[10px] font-semibold uppercase tracking-[0.09em] text-slate-500 dark:text-slate-400 mb-0.5">
+      <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
         {label}
       </div>
       <div
-        className={`text-lg font-bold tabular-nums ${accent ? "text-indigo-600 dark:text-indigo-400" : "text-slate-800 dark:text-slate-100"}`}
+        className={`text-base sm:text-lg font-bold tabular-nums tracking-tight ${
+          accent
+            ? "text-indigo-600 dark:text-indigo-400"
+            : "text-slate-900 dark:text-white"
+        }`}
       >
         {value}
       </div>
       {sub && (
-        <div className="text-[10px] text-slate-400 dark:text-slate-400 mt-0.5">
+        <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
           {sub}
         </div>
       )}
@@ -239,25 +194,26 @@ function PremiumDonut({
 }: PremiumDonutProps) {
   const { fmt, fmtShort } = useCurrency();
   const total = principal + contributions + interest;
-
   if (total <= 0) return null;
+
   const p1 = (principal / total) * 100;
   const p2 = (contributions / total) * 100;
   const p3 = (interest / total) * 100;
 
   const r = 54;
   const circ = 2 * Math.PI * r;
-  const gap = 1.5;
+  const activeCount = [p1, p2, p3].filter((p) => p > 0).length;
+  const gap = activeCount > 1 ? 1.5 : 0;
   const d1 = (p1 / 100) * circ;
   const d2 = (p2 / 100) * circ;
   const d3 = (p3 / 100) * circ;
 
   const off1 = 0;
-  const off2 = -(d1 + gap * 1.5);
-  const off3 = -(d1 + d2 + gap * 2.5);
+  const off2 = -(d1 + (p1 > 0 ? gap * 1.5 : 0));
+  const off3 = -(d1 + d2 + ((p1 > 0 ? 1 : 0) + (p2 > 0 ? 1 : 0)) * gap * 1.25);
 
   return (
-    <div className="flex flex-col sm:flex-row items-center gap-6 p-5">
+    <div className="flex flex-col sm:flex-row items-center gap-5 sm:gap-6 p-4 sm:p-5">
       <div
         className="relative flex-shrink-0"
         style={{ width: 140, height: 140 }}
@@ -280,7 +236,7 @@ function PremiumDonut({
               fill="none"
               stroke="#6366f1"
               strokeWidth="14"
-              strokeDasharray={`${Math.max(0, d1 - gap)} ${circ}`}
+              strokeDasharray={`${Math.max(0, d1 - gap)} ${circ - Math.max(0, d1 - gap)}`}
               strokeDashoffset={off1}
             />
           )}
@@ -292,7 +248,7 @@ function PremiumDonut({
               fill="none"
               stroke="#10b981"
               strokeWidth="14"
-              strokeDasharray={`${Math.max(0, d2 - gap)} ${circ}`}
+              strokeDasharray={`${Math.max(0, d2 - gap)} ${circ - Math.max(0, d2 - gap)}`}
               strokeDashoffset={off2}
             />
           )}
@@ -304,20 +260,21 @@ function PremiumDonut({
               fill="none"
               stroke="#f59e0b"
               strokeWidth="14"
-              strokeDasharray={`${Math.max(0, d3 - gap)} ${circ}`}
+              strokeDasharray={`${Math.max(0, d3 - gap)} ${circ - Math.max(0, d3 - gap)}`}
               strokeDashoffset={off3}
             />
           )}
         </svg>
         <div className="absolute inset-0 flex items-center justify-center flex-col">
-          <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
-            Total Balance
+          <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+            Final Balance
           </span>
-          <span className="text-base font-bold text-slate-800 dark:text-slate-100 tabular-nums">
+          <span className="text-base font-bold text-slate-900 dark:text-slate-100 tabular-nums">
             {fmtShort(total)}
           </span>
         </div>
       </div>
+
       <div className="space-y-3 flex-1 min-w-0 w-full">
         {[
           {
@@ -328,13 +285,13 @@ function PremiumDonut({
           },
           {
             color: "bg-emerald-500",
-            label: "Contributions",
+            label: "Monthly Contributions",
             val: contributions,
             pct: p2,
           },
           {
-            color: "bg-amber-500",
-            label: "Total Interest",
+            color: "bg-amber-400",
+            label: "Total Interest Earned",
             val: interest,
             pct: p3,
           },
@@ -347,15 +304,20 @@ function PremiumDonut({
                   <span
                     className={`w-2 h-2 rounded-full flex-shrink-0 ${color}`}
                   />
-                  <span className="text-slate-800 dark:text-slate-400 font-medium">
+                  <span className="text-slate-600 dark:text-slate-300 font-medium">
                     {label}
                   </span>
                 </div>
-                <span className="font-semibold text-slate-800 dark:text-slate-100 tabular-nums">
-                  {fmt(val, 0)}
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] text-slate-400 dark:text-slate-500 tabular-nums">
+                    {pct.toFixed(1)}%
+                  </span>
+                  <span className="font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
+                    {fmt(val, 0)}
+                  </span>
+                </div>
               </div>
-              <div className="h-1 rounded-full bg-slate-50 dark:bg-slate-900">
+              <div className="h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                 <div
                   className={`h-full rounded-full ${color} transition-all duration-500`}
                   style={{ width: `${pct}%` }}
@@ -369,8 +331,10 @@ function PremiumDonut({
 }
 
 // ─── GROWTH TABLE ─────────────────────────────────────────────────────────────
+
 interface GrowthRow {
-  year: number;
+  num: number;
+  label: string;
   begBal: number;
   contributions: number;
   interest: number;
@@ -378,88 +342,114 @@ interface GrowthRow {
   cumInt: number;
 }
 
-function GrowthTable({ schedule }: { schedule: GrowthRow[] }) {
+function GrowthTable({
+  annualSchedule,
+  monthlySchedule,
+}: {
+  annualSchedule: GrowthRow[];
+  monthlySchedule: GrowthRow[];
+}) {
   const { fmt } = useCurrency();
-  const [page, setPage] = useState(0);
-  const PAGE = 10;
-  const total = schedule.length;
-  const rows = schedule.slice(page * PAGE, page * PAGE + PAGE);
+  const [scheduleView, setScheduleView] = useState<"annual" | "monthly">(
+    "annual",
+  );
+
+  const tableData =
+    scheduleView === "annual" ? annualSchedule : monthlySchedule;
 
   return (
-    <div className="mt-6">
-      <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50">
-        <table className="w-full text-left border-collapse min-w-[700px]">
+    <SectionCard>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-4 sm:px-5 py-4 border-b border-slate-100 dark:border-slate-800">
+        <div className="flex items-center gap-2.5">
+          <span className="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xs">
+            <i className="fas fa-table-list" aria-hidden="true" />
+          </span>
+          <div>
+            <h4 className="text-sm font-bold text-slate-900 dark:text-white">
+              Savings Growth Schedule
+            </h4>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              {tableData.length}{" "}
+              {scheduleView === "annual"
+                ? tableData.length === 1
+                  ? "year"
+                  : "years"
+                : tableData.length === 1
+                  ? "month"
+                  : "months"}
+            </p>
+          </div>
+        </div>
+
+        <div className="inline-flex p-1 rounded-xl bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/60 self-start sm:self-auto">
+          {(["annual", "monthly"] as const).map((view) => (
+            <button
+              key={view}
+              type="button"
+              onClick={() => setScheduleView(view)}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-all capitalize ${
+                scheduleView === view
+                  ? "bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs"
+                  : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+              }`}
+            >
+              {view.charAt(0).toUpperCase() + view.slice(1)}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="overflow-x-auto max-h-[540px] overflow-y-auto min-w-0 w-full max-w-full [-webkit-overflow-scrolling:touch]">
+        <table className="w-full border-collapse min-w-[620px] text-sm">
           <thead>
-            <tr className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800">
+            <tr className="border-b border-slate-200 dark:border-slate-800">
               {[
-                "Year",
-                "Beginning Bal",
-                "Contributions",
-                "Interest",
-                "Ending Bal",
-                "Cum. Interest",
+                { label: "Period", align: "text-left" },
+                { label: "Beginning Bal", align: "text-right" },
+                { label: "Deposits", align: "text-right" },
+                { label: "Interest", align: "text-right" },
+                { label: "Ending Bal", align: "text-right" },
+                { label: "Cum. Interest", align: "text-right" },
               ].map((h) => (
                 <th
-                  key={h}
-                  className="py-3 px-4 text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400 whitespace-nowrap text-right first:text-left"
+                  key={h.label}
+                  className={`sticky top-0 bg-slate-50/95 dark:bg-slate-800/95 backdrop-blur-sm text-slate-600 dark:text-slate-300 px-3.5 py-3 ${h.align} font-semibold uppercase whitespace-nowrap text-[11px] tracking-wider z-10 border-b border-slate-200 dark:border-slate-700`}
                 >
-                  {h}
+                  {h.label}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
-            {rows.map((r) => (
+          <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
+            {tableData.map((item) => (
               <tr
-                key={r.year}
-                className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors"
+                key={`${scheduleView}-${item.num}`}
+                className="bg-white dark:bg-slate-900/60 even:bg-slate-50/40 dark:even:bg-slate-900/30 hover:bg-indigo-50/60 dark:hover:bg-indigo-950/25 transition-colors"
               >
-                <td className="py-3 px-4 text-xs font-semibold text-slate-600 dark:text-slate-300 text-left">
-                  Year {r.year}
+                <td className="px-3.5 py-2.5 text-slate-700 dark:text-slate-200 font-medium whitespace-nowrap text-xs">
+                  {item.label}
                 </td>
-                <td className="py-3 px-4 text-xs text-slate-700 dark:text-slate-200 tabular-nums text-right">
-                  {fmt(r.begBal)}
+                <td className="px-3.5 py-2.5 text-right text-slate-600 dark:text-slate-300 whitespace-nowrap tabular-nums text-xs">
+                  {fmt(item.begBal)}
                 </td>
-                <td className="py-3 px-4 text-xs text-emerald-600 dark:text-emerald-400 tabular-nums text-right">
-                  {fmt(r.contributions)}
+                <td className="px-3.5 py-2.5 text-right text-emerald-600 dark:text-emerald-400 font-medium whitespace-nowrap tabular-nums text-xs">
+                  {fmt(item.contributions)}
                 </td>
-                <td className="py-3 px-4 text-xs text-amber-600 dark:text-amber-400 tabular-nums text-right">
-                  {fmt(r.interest)}
+                <td className="px-3.5 py-2.5 text-right text-amber-600 dark:text-amber-400 whitespace-nowrap tabular-nums text-xs">
+                  {fmt(item.interest)}
                 </td>
-                <td className="py-3 px-4 text-xs font-semibold text-indigo-600 dark:text-indigo-400 tabular-nums text-right">
-                  {fmt(r.endBal)}
+                <td className="px-3.5 py-2.5 text-right text-indigo-600 dark:text-indigo-400 font-semibold whitespace-nowrap tabular-nums text-xs">
+                  {fmt(item.endBal)}
                 </td>
-                <td className="py-3 px-4 text-xs text-slate-500 dark:text-slate-400 tabular-nums text-right">
-                  {fmt(r.cumInt)}
+                <td className="px-3.5 py-2.5 text-right text-slate-500 dark:text-slate-400 whitespace-nowrap tabular-nums text-xs">
+                  {fmt(item.cumInt)}
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      {total > PAGE && (
-        <div className="flex justify-between items-center mt-4 px-2">
-          <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-            Showing {page * PAGE + 1}–{Math.min((page + 1) * PAGE, total)} of{" "}
-            {total} years
-          </span>
-          <div className="flex gap-2">
-            <button
-              disabled={page === 0}
-              className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
-            >
-              Prev
-            </button>
-            <button
-              disabled={(page + 1) * PAGE >= total}
-              className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
-            >
-              Next
-            </button>
-          </div>
-        </div>
-      )}
-    </div>
+    </SectionCard>
   );
 }
 
@@ -467,36 +457,47 @@ function GrowthTable({ schedule }: { schedule: GrowthRow[] }) {
 
 export default function BankInterestCalculatorPage() {
   const resultRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      const dataParam = params.get('data');
-      if (dataParam) {
-        try {
-          const data = JSON.parse(decodeURIComponent(dataParam));
-          if (data.principal !== undefined) setPrincipal(data.principal);
-          if (data.interestRate !== undefined) setInterestRate(data.interestRate);
-          if (data.compounding !== undefined) setCompounding(data.compounding);
-          if (data.years !== undefined) setYears(data.years);
-          if (data.monthlyContribution !== undefined) setMonthlyContribution(data.monthlyContribution);
-          // Remove query param from URL without refreshing
-          window.history.replaceState({}, '', window.location.pathname);
-        } catch(e) {}
-      }
-    }
-  }, []);
-
   const { fmt, symbol } = useCurrency();
+
   const [principal, setPrincipal] = useState(10000);
   const [interestRate, setInterestRate] = useState(4.5);
   const [compounding, setCompounding] = useState("monthly");
   const [years, setYears] = useState(10);
   const [monthlyContribution, setMonthlyContribution] = useState(100);
-  const [activeTab, setActiveTab] = useState<"summary" | "growth">("summary");
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const dataParam = params.get("data");
+    if (!dataParam) return;
+
+    const timer = window.setTimeout(() => {
+      try {
+        const data = JSON.parse(decodeURIComponent(dataParam));
+        if (typeof data.principal === "number") setPrincipal(data.principal);
+        if (typeof data.interestRate === "number")
+          setInterestRate(data.interestRate);
+        if (typeof data.compounding === "string")
+          setCompounding(data.compounding);
+        if (typeof data.years === "number") setYears(data.years);
+        if (typeof data.monthlyContribution === "number")
+          setMonthlyContribution(data.monthlyContribution);
+        window.history.replaceState({}, "", window.location.pathname);
+      } catch {
+        // Ignore malformed shared URL payload
+      }
+    }, 0);
+
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const result = useMemo(() => {
-    const r = interestRate / 100;
+    const safePrincipal = Math.max(0, principal);
+    const safeRate = Math.max(0, interestRate);
+    const safeYears = Math.max(1, Math.min(50, Math.round(years || 1)));
+    const safeMonthly = Math.max(0, monthlyContribution);
+
+    const r = safeRate / 100;
     const n =
       compounding === "daily"
         ? 365
@@ -505,335 +506,457 @@ export default function BankInterestCalculatorPage() {
           : compounding === "quarterly"
             ? 4
             : 1;
-    const t = years;
 
-    // Effective monthly rate correctly derived from the nominal rate and compounding frequency
-    const r_mo = Math.pow(1 + r / n, n / 12) - 1;
-
-    let totalBalance = principal;
-    let totalContributions = 0;
-
-    // Calculate effective annual rate (APY)
+    // Effective monthly rate aligned with selected compounding frequency
+    const rMo = Math.pow(1 + r / n, n / 12) - 1;
     const effectiveRate = Math.pow(1 + r / n, n) - 1;
 
-    const schedule: GrowthRow[] = [];
-    let cumInt = 0;
-    let currentBal = principal;
+    const schedule: {
+      year: number;
+      begBal: number;
+      contributions: number;
+      interest: number;
+      endBal: number;
+      cumInt: number;
+    }[] = [];
+    const annualSchedule: GrowthRow[] = [];
+    const monthlySchedule: GrowthRow[] = [];
 
-    for (let y = 1; y <= t; y++) {
+    let cumInt = 0;
+    let currentBal = safePrincipal;
+    let totalContributions = 0;
+    const startDate = new Date();
+    let globalMonth = 0;
+
+    for (let y = 1; y <= safeYears; y++) {
       const begBal = currentBal;
       let yearlyContributions = 0;
 
-      // Step through 12 months for accuracy on monthly end-of-period deposits
       for (let m = 1; m <= 12; m++) {
-        const interest = currentBal * r_mo;
-        currentBal = currentBal + interest + monthlyContribution;
+        globalMonth += 1;
+        const mBeg = currentBal;
+        const interest = currentBal * rMo;
+        currentBal = currentBal + interest + safeMonthly;
         cumInt += interest;
-        yearlyContributions += monthlyContribution;
+        yearlyContributions += safeMonthly;
+
+        const d = new Date(
+          startDate.getFullYear(),
+          startDate.getMonth() + globalMonth,
+          1,
+        );
+        monthlySchedule.push({
+          num: globalMonth,
+          label: `Mo ${globalMonth} (${d.toLocaleDateString("en-US", {
+            month: "short",
+            year: "numeric",
+          })})`,
+          begBal: mBeg,
+          contributions: safeMonthly,
+          interest,
+          endBal: currentBal,
+          cumInt,
+        });
       }
 
       totalContributions += yearlyContributions;
+      const yearInterest = currentBal - begBal - yearlyContributions;
 
       schedule.push({
         year: y,
         begBal,
         contributions: yearlyContributions,
-        interest: currentBal - begBal - yearlyContributions, // Interest earned in this specific year
+        interest: yearInterest,
+        endBal: currentBal,
+        cumInt,
+      });
+
+      annualSchedule.push({
+        num: y,
+        label: `Year ${y}`,
+        begBal,
+        contributions: yearlyContributions,
+        interest: yearInterest,
         endBal: currentBal,
         cumInt,
       });
     }
 
-    totalBalance = currentBal;
-    const totalInterest = totalBalance - (principal + totalContributions);
+    const totalBalance = currentBal;
+    const totalDeposits = safePrincipal + totalContributions;
+    const totalInterest = totalBalance - totalDeposits;
+    const lastYearInterest =
+      annualSchedule.length > 0
+        ? annualSchedule[annualSchedule.length - 1].interest
+        : 0;
 
     return {
       totalInterest,
       totalBalance,
       totalContributions,
+      totalDeposits,
       effectiveRate: effectiveRate * 100,
+      interestShare: totalBalance > 0 ? (totalInterest / totalBalance) * 100 : 0,
+      lastYearInterest,
       schedule,
+      annualSchedule,
+      monthlySchedule,
     };
   }, [principal, interestRate, compounding, years, monthlyContribution]);
 
-  return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 rounded-xl">
-      <div ref={resultRef} className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
-        <div className="grid grid-cols-1 xl:grid-cols-[1fr_380px] gap-5">
-          {/* ── LEFT: Inputs ── */}
-          <div className="space-y-4">
-            <SectionCard>
-              <SectionHead
-                icon="🏦"
-                title="Bank Account Details"
-                color="indigo"
-              />
-              <div className="p-5 space-y-5">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <NumInput
-                    id="principal"
-                    label="Initial Deposit"
-                    value={principal}
-                    onChange={setPrincipal}
-                    prefix={symbol}
-                    min="0"
-                  />
-                  <NumInput
-                    id="interestRate"
-                    label="Interest Rate"
-                    value={interestRate}
-                    onChange={setInterestRate}
-                    suffix="%"
-                    min="0"
-                    step="0.1"
-                  />
-                  <div>
-                    <Label htmlFor="compounding">Compounding Frequency</Label>
-                    <select
-                      id="compounding"
-                      value={compounding}
-                      onChange={(e) => setCompounding(e.target.value)}
-                      className="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm font-medium text-slate-800 dark:text-slate-100 outline-none transition-all focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
-                    >
-                      <option value="daily">Daily (Standard)</option>
-                      <option value="monthly">Monthly</option>
-                      <option value="quarterly">Quarterly</option>
-                      <option value="annually">Annually</option>
-                    </select>
-                  </div>
-                </div>
-                <div className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800/60">
-                  <Slider
-                    id="sl-principal"
-                    label="Initial Deposit"
-                    value={principal}
-                    onChange={setPrincipal}
-                    min={0}
-                    max={100000}
-                    step={500}
-                    format={(v) => fmt(v, 0)}
-                  />
-                </div>
-              </div>
-            </SectionCard>
+  const compoundingLabel =
+    compounding === "daily"
+      ? "Daily"
+      : compounding === "monthly"
+        ? "Monthly"
+        : compounding === "quarterly"
+          ? "Quarterly"
+          : "Annually";
 
-            <SectionCard>
-              <SectionHead icon="📈" title="Growth Plan" color="emerald" />
-              <div className="p-5 space-y-5">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <NumInput
-                    id="monthlyContribution"
-                    label="Monthly Contribution"
-                    value={monthlyContribution}
-                    onChange={setMonthlyContribution}
-                    prefix={symbol}
-                    min="0"
-                  />
-                  <div>
-                    <Label htmlFor="years">Time Period</Label>
-                    <select
-                      id="years"
-                      value={years}
-                      onChange={(e) => setYears(Number(e.target.value))}
-                      className="w-full h-10 px-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm font-medium text-slate-800 dark:text-slate-100 outline-none transition-all focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"
-                    >
-                      {[1, 2, 3, 5, 10, 15, 20, 30].map((y) => (
-                        <option key={y} value={y}>
-                          {y} Years
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+  return (
+    <div className="w-full">
+      <div ref={resultRef} className="w-full min-w-0">
+        <div className="grid grid-cols-1 lg:grid-cols-[360px_1fr] xl:grid-cols-[380px_1fr] gap-6 items-start w-full min-w-0">
+          {/* ── LEFT: Bank Account Parameters ── */}
+          <div className="bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm rounded-2xl border border-slate-200/90 dark:border-slate-800/90 p-5 sm:p-6 shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)] dark:shadow-[0_8px_24px_-8px_rgba(0,0,0,0.45)] space-y-4 w-full min-w-0">
+            <div className="flex items-center justify-between pb-3.5 border-b border-slate-100 dark:border-slate-800">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-sm shadow-sm">
+                  <i className="fas fa-university" aria-hidden="true" />
                 </div>
-                <div className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800/60">
-                  <Slider
-                    id="sl-monthly"
-                    label="Monthly Contribution"
-                    value={monthlyContribution}
-                    onChange={setMonthlyContribution}
-                    min={0}
-                    max={5000}
-                    step={50}
-                    format={(v) => fmt(v, 0)}
-                  />
+                <div>
+                  <h2 className="text-base font-bold text-slate-900 dark:text-white leading-tight">
+                    Bank Interest Parameters
+                  </h2>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Enter deposit, rate, compounding, and term
+                  </p>
                 </div>
               </div>
-            </SectionCard>
+            </div>
+
+            {/* 1. Initial Deposit */}
+            <NumInput
+              id="principal"
+              label="Initial Deposit"
+              value={principal}
+              onChange={(v) => setPrincipal(Math.max(0, v))}
+              prefix={symbol}
+              min="0"
+              step="500"
+            />
+
+            {/* 2. Monthly Contribution */}
+            <NumInput
+              id="monthlyContribution"
+              label="Monthly Contribution"
+              value={monthlyContribution}
+              onChange={(v) => setMonthlyContribution(Math.max(0, v))}
+              prefix={symbol}
+              min="0"
+              step="50"
+            />
+
+            {/* 3. Interest Rate */}
+            <NumInput
+              id="interestRate"
+              label="Nominal Interest Rate"
+              value={interestRate}
+              onChange={(v) => setInterestRate(Math.max(0, Math.min(50, v)))}
+              suffix="%"
+              min="0"
+              max="50"
+              step="0.1"
+            />
+
+            {/* 4. Compounding Frequency */}
+            <div>
+              <Label htmlFor="compounding">Compounding Frequency</Label>
+              <select
+                id="compounding"
+                value={compounding}
+                onChange={(e) => setCompounding(e.target.value)}
+                className="w-full h-10.5 px-3.5 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 text-sm font-semibold text-slate-900 dark:text-white [color-scheme:light] dark:[color-scheme:dark] outline-none transition-all duration-200 focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-indigo-500/20 dark:focus:ring-indigo-400/25 focus:border-indigo-500 dark:focus:border-indigo-400 cursor-pointer"
+              >
+                <option value="daily">Daily (365/yr)</option>
+                <option value="monthly">Monthly (12/yr)</option>
+                <option value="quarterly">Quarterly (4/yr)</option>
+                <option value="annually">Annually (1/yr)</option>
+              </select>
+            </div>
+
+            {/* 5. Savings Horizon */}
+            <NumInput
+              id="years"
+              label="Savings Horizon"
+              value={years}
+              onChange={(v) =>
+                setYears(Math.max(1, Math.min(50, Math.round(v))))
+              }
+              suffix="yrs"
+              min="1"
+              max="50"
+              step="1"
+            />
+
+            {/* Effective APY Feedback Pill */}
+            <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-slate-50/80 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800">
+              <div className="flex items-center gap-2">
+                <i
+                  className="fas fa-arrow-trend-up text-emerald-500 text-xs"
+                  aria-hidden="true"
+                />
+                <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  Effective Yield (APY):
+                </span>
+              </div>
+              <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 tabular-nums">
+                {result.effectiveRate.toFixed(2)}% APY
+              </span>
+            </div>
           </div>
 
-          {/* ── RIGHT: Results ── */}
-          <div className="space-y-5">
+          {/* ── RIGHT: Results & Insights ── */}
+          <div className="space-y-5 w-full min-w-0">
+            {/* Hero Ending Balance + Breakdown Donut */}
             <SectionCard className="border-indigo-500/20 dark:border-indigo-400/20">
-              <div className="bg-indigo-600 dark:bg-indigo-900/60 p-5 text-white">
-                <div className="text-xs font-semibold uppercase tracking-wider text-indigo-200 mb-1">
-                  Total Balance
+              <div className="relative overflow-hidden bg-gradient-to-br from-indigo-600 via-indigo-600 to-blue-600 dark:from-indigo-950 dark:via-slate-900 dark:to-indigo-900/70 p-4 sm:p-6 text-white">
+                <div
+                  className="pointer-events-none absolute -top-16 -right-16 w-56 h-56 rounded-full opacity-20 blur-2xl"
+                  style={{
+                    background:
+                      "radial-gradient(circle, #ffffff 0%, transparent 70%)",
+                  }}
+                  aria-hidden="true"
+                />
+                <div className="relative z-10 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 sm:gap-4">
+                  <div className="min-w-0">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-indigo-100/80 mb-1">
+                      Projected Ending Balance
+                    </div>
+                    <div className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold tabular-nums tracking-tight leading-none break-words">
+                      {fmt(result.totalBalance)}
+                    </div>
+                  </div>
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 text-xs font-semibold text-white self-start sm:self-end">
+                    <i
+                      className="fas fa-percent text-emerald-300 text-[11px]"
+                      aria-hidden="true"
+                    />
+                    {result.effectiveRate.toFixed(2)}% APY ({compoundingLabel})
+                  </div>
                 </div>
-                <div className="text-4xl font-black tabular-nums tracking-tight mb-4">
-                  {fmt(result.totalBalance)}
-                </div>
-                <div className="grid grid-cols-2 gap-3 pt-4 border-t border-indigo-500 dark:border-indigo-800/60">
+
+                <div className="relative z-10 grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 pt-4 sm:pt-5 mt-4 sm:mt-5 border-t border-white/15">
                   <div>
-                    <div className="text-[10px] text-indigo-200 uppercase font-semibold">
+                    <div className="text-[10px] text-indigo-100/75 uppercase tracking-wider font-semibold mb-0.5">
                       Total Deposits
                     </div>
-                    <div className="font-bold tabular-nums text-emerald-300">
-                      {fmt(principal + result.totalContributions)}
+                    <div className="text-sm sm:text-base font-bold tabular-nums">
+                      {fmt(result.totalDeposits)}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[10px] text-indigo-200 uppercase font-semibold">
+                    <div className="text-[10px] text-indigo-100/75 uppercase tracking-wider font-semibold mb-0.5">
                       Total Interest
                     </div>
-                    <div className="font-bold tabular-nums text-amber-300">
+                    <div className="text-sm sm:text-base font-bold tabular-nums">
                       {fmt(result.totalInterest)}
                     </div>
                   </div>
+                  <div className="col-span-2 sm:col-span-1">
+                    <div className="text-[10px] text-indigo-100/75 uppercase tracking-wider font-semibold mb-0.5">
+                      Time Horizon
+                    </div>
+                    <div className="text-sm sm:text-base font-bold tabular-nums">
+                      {years} {years === 1 ? "Year" : "Years"}
+                    </div>
+                  </div>
                 </div>
               </div>
+
               <PremiumDonut
-                principal={principal}
+                principal={Math.max(0, principal)}
                 contributions={result.totalContributions}
                 interest={result.totalInterest}
               />
             </SectionCard>
 
-            <div className="grid grid-cols-2 gap-3">
-              <StatPill
-                label="Effective APY"
-                value={`${result.effectiveRate.toFixed(2)}%`}
-                accent
-              />
+            {/* 4 Key Metrics Grid */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <StatPill
                 label="Total Interest"
                 value={fmt(result.totalInterest, 0)}
+                sub={`${result.interestShare.toFixed(1)}% of balance`}
+                accent
+              />
+              <StatPill
+                label="Effective APY"
+                value={`${result.effectiveRate.toFixed(2)}%`}
+                sub={`Nominal ${interestRate.toFixed(2)}%`}
+              />
+              <StatPill
+                label="Total Contributed"
+                value={fmt(result.totalDeposits, 0)}
+                sub="Principal + deposits"
+              />
+              <StatPill
+                label="Year-End Pace"
+                value={fmt(result.lastYearInterest / 12, 0)}
+                sub={`Avg/mo in Year ${years}`}
               />
             </div>
 
-            <footer className="px-5 py-4 bg-slate-50/60 dark:bg-slate-900/40 rounded-2xl border border-slate-200/60 dark:border-slate-800">
-              <p className="text-[11px] text-slate-400 dark:text-slate-400 leading-relaxed">
-                <strong className="text-slate-500 dark:text-slate-400 font-semibold">
+            {/* Summary & Compounding Insights */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <SectionCard>
+                <SectionHead
+                  iconClass="fa-receipt"
+                  title="Account Summary"
+                  color="indigo"
+                />
+                <div className="p-5">
+                  <div className="divide-y divide-slate-100 dark:divide-slate-800/70">
+                    <div className="flex justify-between py-2.5 first:pt-0 text-sm">
+                      <span className="text-slate-600 dark:text-slate-400">
+                        Initial Deposit
+                      </span>
+                      <span className="font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                        {fmt(Math.max(0, principal))}
+                      </span>
+                    </div>
+                    <div className="flex justify-between py-2.5 text-sm text-emerald-600 dark:text-emerald-400">
+                      <span>Monthly Contributions</span>
+                      <span className="font-semibold tabular-nums">
+                        + {fmt(result.totalContributions)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between py-2.5 text-sm text-amber-600 dark:text-amber-400">
+                      <span>Compound Interest Earned</span>
+                      <span className="font-semibold tabular-nums">
+                        + {fmt(result.totalInterest)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between py-2.5 text-sm">
+                      <span className="text-slate-600 dark:text-slate-400">
+                        Compounding &amp; APY
+                      </span>
+                      <span className="font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                        {compoundingLabel} ({result.effectiveRate.toFixed(2)}%)
+                      </span>
+                    </div>
+                  </div>
+                  <div className="mt-3 pt-3 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center text-sm font-bold text-slate-900 dark:text-white">
+                    <span>Final Balance (Year {years})</span>
+                    <span className="text-base tabular-nums text-indigo-600 dark:text-indigo-400">
+                      {fmt(result.totalBalance)}
+                    </span>
+                  </div>
+                </div>
+              </SectionCard>
+
+              <SectionCard>
+                <SectionHead
+                  iconClass="fa-lightbulb"
+                  title="Compounding Insights"
+                  color="amber"
+                />
+                <div className="p-5 space-y-3.5">
+                  <div className="p-3.5 rounded-xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/60">
+                    <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                      Over{" "}
+                      <span className="font-semibold text-slate-900 dark:text-white">
+                        {years} {years === 1 ? "year" : "years"}
+                      </span>
+                      , you contribute{" "}
+                      <span className="font-semibold text-slate-900 dark:text-white tabular-nums">
+                        {fmt(result.totalDeposits)}
+                      </span>{" "}
+                      and earn{" "}
+                      <span className="font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                        {fmt(result.totalInterest)}
+                      </span>{" "}
+                      in interest at{" "}
+                      <span className="font-semibold text-slate-900 dark:text-white">
+                        {result.effectiveRate.toFixed(2)}% APY
+                      </span>
+                      .
+                    </p>
+                  </div>
+
+                  {result.lastYearInterest > 0 && (
+                    <div className="p-3.5 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900/50">
+                      <p className="text-xs sm:text-sm text-emerald-800 dark:text-emerald-300 leading-relaxed">
+                        <strong>Compounding Velocity:</strong> In Year {years},
+                        your account generates{" "}
+                        <span className="font-bold tabular-nums">
+                          {fmt(result.lastYearInterest)}
+                        </span>{" "}
+                        in interest alone (about{" "}
+                        <span className="font-bold tabular-nums">
+                          {fmt(result.lastYearInterest / 12)}/mo
+                        </span>
+                        ).
+                      </p>
+                    </div>
+                  )}
+
+                  {monthlyContribution > 0 && (
+                    <div className="p-3.5 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-900/50">
+                      <p className="text-xs text-amber-800 dark:text-amber-300 font-medium leading-relaxed">
+                        <strong>Contribution Share:</strong> Consistent{" "}
+                        <span className="tabular-nums">
+                          {fmt(monthlyContribution)}/mo
+                        </span>{" "}
+                        deposits contribute{" "}
+                        <span className="tabular-nums">
+                          {fmt(result.totalContributions)}
+                        </span>{" "}
+                        directly toward your{" "}
+                        <span className="tabular-nums">
+                          {fmt(result.totalBalance)}
+                        </span>{" "}
+                        ending balance.
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </SectionCard>
+            </div>
+
+            <GrowthTable
+              annualSchedule={result.annualSchedule}
+              monthlySchedule={result.monthlySchedule}
+            />
+
+            {/* Disclaimer Note */}
+            <footer className="px-5 py-3.5 bg-white/80 dark:bg-slate-900/70 rounded-2xl border border-slate-200/80 dark:border-slate-800/80">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                <strong className="text-slate-700 dark:text-slate-300 font-semibold">
                   Note:
                 </strong>{" "}
-                This calculator models monthly contributions as deposits made at
-                the end of each month, matching US bank accounting standards.
+                Calculations model monthly deposits made at the end of each
+                month and assume a constant interest rate without account fees or
+                tax withholding.
               </p>
             </footer>
           </div>
         </div>
-
-        {/* ── TABS FOR GROWTH SCHEDULE ── */}
-        <div className="mt-8">
-          <div className="flex gap-2 border-b border-slate-200 dark:border-slate-800">
-            <button
-              onClick={() => setActiveTab("summary")}
-              className={`px-4 py-3 text-sm font-semibold border-b-2 transition-colors ${
-                activeTab === "summary"
-                  ? "border-indigo-500 text-indigo-600 dark:text-indigo-400"
-                  : "border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
-              }`}
-            >
-              Growth Summary
-            </button>
-            <button
-              onClick={() => setActiveTab("growth")}
-              className={`px-4 py-3 text-sm font-semibold border-b-2 transition-colors ${
-                activeTab === "growth"
-                  ? "border-indigo-500 text-indigo-600 dark:text-indigo-400"
-                  : "border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
-              }`}
-            >
-              Growth Schedule
-            </button>
-          </div>
-
-          <div className="py-6">
-            {activeTab === "summary" && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <SectionCard>
-                  <SectionHead
-                    icon="📊"
-                    title="Account Summary"
-                    color="indigo"
-                  />
-                  <div className="p-5">
-                    <div className="space-y-4">
-                      <div className="flex justify-between text-sm">
-                        <span className="text-slate-600 dark:text-slate-400">
-                          Initial Deposit
-                        </span>
-                        <span className="font-semibold text-slate-800 dark:text-slate-200">
-                          {fmt(principal)}
-                        </span>
-                      </div>
-                      <div className="flex justify-between text-sm text-emerald-600 dark:text-emerald-400">
-                        <span>Total Monthly Contributions</span>
-                        <span className="font-semibold">
-                          {fmt(result.totalContributions)}
-                        </span>
-                      </div>
-                      <div className="flex justify-between text-sm text-amber-600 dark:text-amber-400">
-                        <span>Total Interest Earned</span>
-                        <span className="font-semibold">
-                          +{fmt(result.totalInterest)}
-                        </span>
-                      </div>
-                      <div className="border-t border-slate-200 dark:border-slate-800 pt-3 flex justify-between text-sm font-bold text-slate-800 dark:text-slate-200">
-                        <span>Final Balance (After {years} years)</span>
-                        <span>{fmt(result.totalBalance)}</span>
-                      </div>
-                    </div>
-                  </div>
-                </SectionCard>
-
-                <SectionCard>
-                  <SectionHead
-                    icon="📈"
-                    title="The Power of Compounding"
-                    color="amber"
-                  />
-                  <div className="p-5 space-y-4">
-                    <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                      By saving{" "}
-                      <span className="font-semibold">
-                        {fmt(monthlyContribution)}
-                      </span>{" "}
-                      every month at{" "}
-                      <span className="font-semibold">{interestRate}%</span>,
-                      your money earns its own money.
-                    </p>
-                    <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                      Over <span className="font-semibold">{years} years</span>,
-                      you will contribute a total of{" "}
-                      <span className="font-semibold">
-                        {fmt(principal + result.totalContributions)}
-                      </span>{" "}
-                      out of pocket.
-                    </p>
-                    <div className="bg-amber-50 dark:bg-amber-900/20 rounded-xl p-4 border border-amber-100 dark:border-amber-900/30">
-                      <p className="text-xs text-amber-700 dark:text-amber-300 font-medium">
-                        <strong>The Result:</strong> Your bank will pay you{" "}
-                        {fmt(result.totalInterest)} in completely passive
-                        income, thanks to compounding interest.
-                      </p>
-                    </div>
-                  </div>
-                </SectionCard>
-              </div>
-            )}
-            {activeTab === "growth" && (
-              <GrowthTable schedule={result.schedule} />
-            )}
-          </div>
-        </div>
-      
-        <CalculatorActions
-          calculatorId="bank-interest-calculator"
-          calculatorName="Bank Interest Calculator"
-          inputData={{ principal, interestRate, compounding, years, monthlyContribution }}
-          resultData={result || {}}
-          resultRef={resultRef}
-        />
       </div>
+
+      <CalculatorActions
+        calculatorId="bank-interest-calculator"
+        calculatorName="Bank Interest Calculator"
+        inputData={{
+          principal,
+          interestRate,
+          compounding,
+          years,
+          monthlyContribution,
+        }}
+        resultData={result || {}}
+        resultRef={resultRef}
+      />
     </div>
   );
 }

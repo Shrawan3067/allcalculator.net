@@ -24,10 +24,10 @@ export default function AutoLoanArticle() {
 
         .rule-divider {
           border: none;
-          border-top: 1px solid #cbd5e1;
+          border-top: 1px solid #e2e8f0;
           margin: 3rem 0;
         }
-        .dark .rule-divider { border-top-color: #475569; }
+        .dark .rule-divider { border-top-color: rgba(30, 41, 59, 0.9); }
 
         .ornament {
           display: block;
@@ -41,8 +41,10 @@ export default function AutoLoanArticle() {
 
         .formula-block {
           font-family: 'Courier New', monospace;
-          background: #f8fafc;
+          background: #ffffff;
+          border: 1px solid #e2e8f0;
           border-left: 3px solid var(--primary-dk);
+          border-radius: 0.75rem;
           padding: 1.25rem 1.5rem;
           margin: 1.5rem 0;
           font-size: 1rem;
@@ -50,8 +52,9 @@ export default function AutoLoanArticle() {
           overflow-x: auto;
         }
         .dark .formula-block {
-          background: #1e293b;
-          border-left-color: var(--primary);
+          background: rgba(15, 23, 42, 0.9);
+          border-color: rgba(30, 41, 59, 0.9);
+          border-left-color: #818cf8;
           color: #e2e8f0;
         }
         .formula-block pre {
@@ -62,29 +65,34 @@ export default function AutoLoanArticle() {
 
         .aside-callout {
           border-left: 3px solid var(--primary);
+          border-radius: 0 0.75rem 0.75rem 0;
           padding: 1rem 1.25rem;
-          background: #eef2ff;
+          background: rgba(238, 242, 255, 0.85);
           margin: 1.5rem 0;
           font-size: 0.95rem;
           font-style: italic;
-          color: var(--primary-dk);
+          color: #3730a3;
         }
         .dark .aside-callout {
-          background: #312e81;
-          color: #a5b4fc;
+          background: rgba(49, 46, 129, 0.32);
+          border-left-color: #818cf8;
+          color: #c7d2fe;
         }
 
         .state-card {
           border: 1px solid #e2e8f0;
           border-top: 3px solid var(--primary-dk);
+          border-radius: 0.875rem;
           padding: 1.5rem;
           margin: 1.5rem 0;
-          background: #f8fafc;
+          background: rgba(255, 255, 255, 0.95);
+          box-shadow: 0 4px 20px -6px rgba(15, 23, 42, 0.05);
         }
         .dark .state-card {
-          border-color: #475569;
-          border-top-color: var(--primary);
-          background: #1e293b;
+          border-color: rgba(30, 41, 59, 0.9);
+          border-top-color: #818cf8;
+          background: rgba(15, 23, 42, 0.9);
+          box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.45);
         }
         .state-card h3 {
           font-size: 1.05rem !important;
@@ -106,14 +114,14 @@ export default function AutoLoanArticle() {
           border-bottom: 2px solid #cbd5e1;
           color: #475569;
         }
-        .dark .styled-table th { border-bottom-color: #475569; color: #cbd5e1; }
+        .dark .styled-table th { border-bottom-color: #334155; color: #cbd5e1; }
         .styled-table td {
           padding: 0.5rem 0.75rem;
           border-bottom: 1px solid #e2e8f0;
           color: #1e293b;
         }
         .dark .styled-table td {
-          border-bottom-color: #334155;
+          border-bottom-color: rgba(30, 41, 59, 0.9);
           color: #e2e8f0;
         }
         .styled-table tr:last-child td {
@@ -123,21 +131,24 @@ export default function AutoLoanArticle() {
           background: #e0e7ff;
         }
         .dark .styled-table tr:last-child td {
-          color: #a5b4fc;
-          background: #312e81;
+          color: #c7d2fe;
+          background: rgba(49, 46, 129, 0.35);
         }
 
         .styled-table-plain tr:last-child td {
           font-weight: inherit;
-          color: inherit;
-          background: none;
+          color: #1e293b;
+          background: transparent;
           border-bottom: 1px solid #e2e8f0;
         }
         .dark .styled-table-plain tr:last-child td {
-          border-bottom-color: #334155;
+          font-weight: inherit;
+          color: #e2e8f0;
+          background: transparent;
+          border-bottom-color: rgba(30, 41, 59, 0.9);
         }
         .styled-table-plain th { background: #f1f5f9; }
-        .dark .styled-table-plain th { background: #334155; }
+        .dark .styled-table-plain th { background: rgba(30, 41, 59, 0.85); }
 
         .pull-quote {
           border-top: 1px solid #cbd5e1;
@@ -151,27 +162,27 @@ export default function AutoLoanArticle() {
           color: #334155;
           text-align: center;
         }
-        .dark .pull-quote { border-color: #475569; color: #cbd5e1; }
+        .dark .pull-quote { border-color: #334155; color: #e2e8f0; }
 
         .numbered-section { display: flex; gap: 1rem; margin-bottom: 1.5rem; align-items: flex-start; }
         .numbered-section .num {
           font-family: var(--font-poppins), 'Poppins', sans-serif;
           font-size: 1.75rem;
           font-weight: 700;
-          color: #cbd5e1;
+          color: #94a3b8;
           line-height: 1;
           min-width: 2rem;
           padding-top: 0.1rem;
         }
-        .dark .numbered-section .num { color: #475569; }
+        .dark .numbered-section .num { color: #64748b; }
 
         .tip-list li {
           padding: 0.6rem 0;
-          border-bottom: 1px solid #f1f5f9;
+          border-bottom: 1px solid #e2e8f0;
           padding-left: 1.25rem;
           position: relative;
         }
-        .dark .tip-list li { border-bottom-color: #334155; }
+        .dark .tip-list li { border-bottom-color: rgba(30, 41, 59, 0.9); }
         .tip-list li::before {
           content: '→';
           position: absolute;
@@ -185,13 +196,13 @@ export default function AutoLoanArticle() {
           border-top: 1px solid #e2e8f0;
           padding: 1.25rem 0;
         }
-        .dark .faq-item { border-top-color: #334155; }
+        .dark .faq-item { border-top-color: rgba(30, 41, 59, 0.9); }
         .faq-item h3 {
           font-size: 1rem !important;
           margin-bottom: 0.5rem !important;
-          color: #1e293b !important;
+          color: #0f172a !important;
         }
-        .dark .faq-item h3 { color: #e2e8f0 !important; }
+        .dark .faq-item h3 { color: #f1f5f9 !important; }
 
         .meta-tag {
           display: inline-block;
@@ -202,12 +213,13 @@ export default function AutoLoanArticle() {
           text-transform: uppercase;
           color: var(--primary-dk);
           background: #e0e7ff;
-          padding: 0.25rem 0.6rem;
-          border-radius: 2px;
+          padding: 0.25rem 0.75rem;
+          border-radius: 9999px;
         }
         .dark .meta-tag {
-          color: #a5b4fc;
-          background: #312e81;
+          color: #c7d2fe;
+          background: rgba(49, 46, 129, 0.55);
+          border: 1px solid rgba(99, 102, 241, 0.3);
         }
 
         .section-label {
@@ -217,10 +229,10 @@ export default function AutoLoanArticle() {
           font-weight: 700;
           letter-spacing: 0.15em;
           text-transform: uppercase;
-          color: #94a3b8;
+          color: #64748b;
           margin-bottom: 0.5rem;
         }
-        .dark .section-label { color: #64748b; }
+        .dark .section-label { color: #94a3b8; }
 
         strong { font-weight: 600; }
         em { font-style: italic; }
@@ -246,7 +258,7 @@ export default function AutoLoanArticle() {
           <p className="text-slate-500 dark:text-slate-400 text-sm font-sans tracking-wide uppercase">
             A complete guide for US car buyers
           </p>
-          <div className="mt-8 w-16 border-t-2 border-indigo-600 mx-auto"></div>
+          <div className="mt-8 w-16 border-t-2 border-indigo-600 dark:border-indigo-400 mx-auto"></div>
         </header>
 
         {/* ── INTRO ── */}
@@ -356,7 +368,7 @@ export default function AutoLoanArticle() {
               ],
             ].map(([label, desc]) => (
               <li key={label} className="flex gap-2">
-                <span className="text-indigo-600 dark:text-indigo-500 mt-1">
+                <span className="text-indigo-600 dark:text-indigo-400 mt-1">
                   ◆
                 </span>
                 <span>
@@ -503,7 +515,7 @@ M ≈ $481.23/month`}</pre>
           ].map(({ step, title, content }) => (
             <div key={step} className="numbered-section">
               <span className="num">{step}</span>
-              <div className="flex-1 bg-stone-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-sm">
+              <div className="flex-1 bg-white/95 dark:bg-slate-900/90 border border-slate-200/90 dark:border-slate-800/90 p-4 rounded-xl shadow-xs">
                 <p className="font-semibold text-slate-800 dark:text-slate-100 text-sm uppercase tracking-wide font-sans">
                   Step {step}: {title}
                 </p>
@@ -665,14 +677,14 @@ M ≈ $481.23/month`}</pre>
                   <tbody>
                     {rows.map(([item, val]) => (
                       <tr key={item}>
-                        <td className="dark:text-slate-100">{item}</td>
-                        <td className="text-right dark:text-slate-100">{val}</td>
+                        <td>{item}</td>
+                        <td className="text-right">{val}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
-              <p className="text-sm text-slate-800 dark:text-slate-400 mt-3 leading-relaxed italic">
+              <p className="text-sm text-slate-600 dark:text-slate-300 mt-3 leading-relaxed italic">
                 {note}
               </p>
             </div>
@@ -726,7 +738,7 @@ M ≈ $481.23/month`}</pre>
               </tbody>
             </table>
           </div>
-          <p className="text-xs text-slate-400 dark:text-slate-400 italic mb-5">
+          <p className="text-xs text-slate-500 dark:text-slate-400 italic mb-5">
             Approximate averages based on 2024 Experian State of the Automotive
             Finance Market data. Rates vary by lender and loan term.
           </p>
@@ -1323,7 +1335,7 @@ M ≈ $481.23/month`}</pre>
             ].map(({ q, a }) => (
               <div key={q} className="faq-item">
                 <h3>{q}</h3>
-                <p className="text-base leading-relaxed text-slate-800 dark:text-slate-400">
+                <p className="text-base leading-relaxed text-slate-600 dark:text-slate-300">
                   {a}
                 </p>
               </div>

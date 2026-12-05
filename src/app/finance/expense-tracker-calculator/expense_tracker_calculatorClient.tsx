@@ -1,29 +1,23 @@
 "use client";
 
-import { useEffect, useRef, useState, useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import CalculatorActions from "@/components/CalculatorActions";
 import { useCurrency } from "@/hooks/useCurrency";
 
-// ─── Shared Components ────────────────────────────────────────────────────────
+// ─── Shared Input Components ──────────────────────────────────────────────────
 
 interface LabelProps {
   children: React.ReactNode;
   htmlFor?: string;
-  sub?: string;
 }
 
-function Label({ children, htmlFor, sub }: LabelProps) {
+function Label({ children, htmlFor }: LabelProps) {
   return (
     <label
       htmlFor={htmlFor}
-      className="block text-[11px] font-semibold tracking-[0.08em] uppercase text-slate-500 dark:text-slate-400 mb-1.5"
+      className="block text-xs font-[500] tracking-wider text-slate-600 dark:text-slate-300 mb-1.5"
     >
       {children}
-      {sub && (
-        <span className="ml-1.5 font-normal normal-case text-slate-400 dark:text-slate-400">
-          {sub}
-        </span>
-      )}
     </label>
   );
 }
@@ -31,7 +25,6 @@ function Label({ children, htmlFor, sub }: LabelProps) {
 interface NumInputProps {
   id: string;
   label: string;
-  sub?: string;
   value: number;
   onChange: (v: number) => void;
   prefix?: string;
@@ -39,12 +32,12 @@ interface NumInputProps {
   step?: string;
   min?: string;
   max?: string;
+  placeholder?: string;
 }
 
 function NumInput({
   id,
   label,
-  sub,
   value,
   onChange,
   prefix,
@@ -52,16 +45,14 @@ function NumInput({
   step = "any",
   min = "0",
   max,
+  placeholder,
 }: NumInputProps) {
-  const [local, setLocal] = useState(String(value));
   return (
     <div>
-      <Label htmlFor={id} sub={sub}>
-        {label}
-      </Label>
+      <Label htmlFor={id}>{label}</Label>
       <div className="relative group">
         {prefix && (
-          <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-sm font-semibold text-slate-400 dark:text-slate-400 group-focus-within:text-indigo-500 transition-colors">
+          <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-sm font-semibold text-slate-400 dark:text-slate-500 group-focus-within:text-indigo-600 dark:group-focus-within:text-indigo-400 transition-colors">
             {prefix}
           </span>
         )}
@@ -72,23 +63,18 @@ function NumInput({
           min={min}
           max={max}
           step={step}
-          value={local}
+          placeholder={placeholder}
+          value={isNaN(value) ? "" : value}
           onChange={(e) => {
-            setLocal(e.target.value);
             const v = parseFloat(e.target.value);
-            if (!isNaN(v)) onChange(v);
+            onChange(isNaN(v) ? 0 : v);
           }}
-          onBlur={() => {
-            const v = parseFloat(local);
-            if (!isNaN(v)) {
-              onChange(v);
-              setLocal(String(v));
-            } else setLocal(String(value));
-          }}
-          className={`w-full h-10 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm font-medium text-slate-800 dark:text-slate-100 placeholder-slate-300 outline-none transition-all focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 hover:border-slate-200 dark:hover:border-slate-600 ${prefix ? "pl-8" : "pl-3"} ${suffix ? "pr-10" : "pr-3"}`}
+          className={`w-full h-10.5 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/60 text-sm font-semibold text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 [color-scheme:light] dark:[color-scheme:dark] outline-none transition-all duration-200 focus:bg-white dark:focus:bg-slate-800 focus:ring-2 focus:ring-indigo-500/20 dark:focus:ring-indigo-400/25 focus:border-indigo-500 dark:focus:border-indigo-400 ${
+            prefix ? "pl-8" : "pl-3.5"
+          } ${suffix ? (suffix.length > 2 ? "pr-16" : "pr-10") : "pr-3.5"}`}
         />
         {suffix && (
-          <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-sm font-medium text-slate-400 dark:text-slate-400">
+          <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-xs font-semibold text-slate-400 dark:text-slate-500 group-focus-within:text-indigo-600 dark:group-focus-within:text-indigo-400 transition-colors">
             {suffix}
           </span>
         )}
@@ -105,109 +91,111 @@ interface SectionCardProps {
 function SectionCard({ children, className = "" }: SectionCardProps) {
   return (
     <div
-      className={`bg-white dark:bg-slate-900/80 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 overflow-hidden ${className}`}
+      className={`bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm rounded-2xl border border-slate-200/90 dark:border-slate-800/90 shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)] dark:shadow-[0_8px_24px_-8px_rgba(0,0,0,0.45)] overflow-hidden ${className}`}
     >
       {children}
     </div>
   );
 }
 
-type SectionHeadColor =
-  | "indigo"
-  | "amber"
-  | "emerald"
-  | "violet"
-  | "rose"
-  | "teal"
-  | "blue"
-  | "slate";
+type SectionHeadColor = "indigo" | "amber" | "emerald" | "violet";
 
 interface SectionHeadProps {
-  icon: string;
+  iconClass: string;
   title: string;
+  badge?: string;
   color?: SectionHeadColor;
 }
 
-function SectionHead({ icon, title, color = "indigo" }: SectionHeadProps) {
+function SectionHead({
+  iconClass,
+  title,
+  badge,
+  color = "indigo",
+}: SectionHeadProps) {
   const colors: Record<SectionHeadColor, string> = {
     indigo:
-      "bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400",
+      "bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400",
     amber:
-      "bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400",
+      "bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400",
     emerald:
-      "bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400",
+      "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400",
     violet:
-      "bg-violet-50 dark:bg-violet-900/20 text-violet-600 dark:text-violet-400",
-    rose: "bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400",
-    teal: "bg-teal-50 dark:bg-teal-900/20 text-teal-600 dark:text-teal-400",
-    blue: "bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400",
-    slate:
-      "bg-slate-100 dark:bg-slate-800/50 text-slate-600 dark:text-slate-400",
+      "bg-violet-50 dark:bg-violet-950/60 text-violet-600 dark:text-violet-400",
   };
   return (
-    <div className="flex items-center gap-3 px-5 py-3.5 border-b border-slate-100 dark:border-slate-800/60">
-      <span
-        className={`w-7 h-7 rounded-lg flex items-center justify-center text-sm ${colors[color]}`}
-      >
-        {icon}
-      </span>
-      <span className="text-sm font-semibold text-slate-800 dark:text-slate-100">
-        {title}
-      </span>
+    <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-100 dark:border-slate-800">
+      <div className="flex items-center gap-2.5">
+        <span
+          className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs ${colors[color]}`}
+        >
+          <i className={`fas ${iconClass}`} aria-hidden="true" />
+        </span>
+        <span className="text-sm font-bold text-slate-900 dark:text-white">
+          {title}
+        </span>
+      </div>
+      {badge && (
+        <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full">
+          {badge}
+        </span>
+      )}
     </div>
   );
 }
 
-function StatPill({
-  label,
-  value,
-  sub,
-  accent = false,
-}: {
+interface StatPillProps {
   label: string;
   value: string;
   sub?: string;
   accent?: boolean;
-}) {
+}
+
+function StatPill({ label, value, sub, accent = false }: StatPillProps) {
   return (
     <div
-      className={`flex items-center justify-between p-3 rounded-xl border ${
+      className={`rounded-2xl px-4 py-3.5 border transition-colors ${
         accent
-          ? "bg-indigo-50/50 dark:bg-indigo-900/10 border-indigo-100 dark:border-indigo-500/20"
-          : "bg-slate-50 dark:bg-slate-800/40 border-slate-200/60 dark:border-slate-700/50"
+          ? "bg-indigo-50/80 dark:bg-indigo-950/45 border-indigo-200/70 dark:border-indigo-800/60 shadow-[0_2px_10px_-4px_rgba(79,70,229,0.08)] dark:shadow-[0_4px_14px_-6px_rgba(0,0,0,0.45)]"
+          : "bg-white/95 dark:bg-slate-900/90 border-slate-200/90 dark:border-slate-800/90 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.04)] dark:shadow-[0_4px_14px_-6px_rgba(0,0,0,0.45)]"
       }`}
     >
-      <div>
-        <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-          {label}
-        </div>
-        {sub && (
-          <div className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">
-            {sub}
-          </div>
-        )}
+      <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+        {label}
       </div>
       <div
-        className={`text-base font-bold tabular-nums ${
+        className={`text-base sm:text-lg font-bold tabular-nums tracking-tight ${
           accent
-            ? "text-indigo-700 dark:text-indigo-400"
-            : "text-slate-800 dark:text-slate-100"
+            ? "text-indigo-600 dark:text-indigo-400"
+            : "text-slate-900 dark:text-white"
         }`}
       >
         {value}
       </div>
+      {sub && (
+        <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+          {sub}
+        </div>
+      )}
     </div>
   );
 }
 
-interface PremiumDonutProps {
-  data: { label: string; val: number; color: string }[];
-  total: number;
+interface ExpenseSlice {
+  label: string;
+  val: number;
+  color: string;
 }
 
-function PremiumDonut({ data, total }: PremiumDonutProps) {
-  const { fmtShort } = useCurrency();
-  const activeData = data
+function PremiumDonut({
+  data,
+  total,
+}: {
+  data: ExpenseSlice[];
+  total: number;
+}) {
+  const { fmt, fmtShort } = useCurrency();
+  const activeData = [...data]
     .filter((d) => d.val > 0)
     .sort((a, b) => b.val - a.val);
 
@@ -215,58 +203,102 @@ function PremiumDonut({ data, total }: PremiumDonutProps) {
 
   const r = 54;
   const circ = 2 * Math.PI * r;
-  const gap = 1.5;
+  const gap = activeData.length > 1 ? 1.5 : 0;
 
-  let currentOffset = 0;
-  const slices = activeData.map((d) => {
+  const slices = activeData.reduce<
+    (ExpenseSlice & {
+      p: number;
+      strokeDash: number;
+      offset: number;
+      nextOffset: number;
+    })[]
+  >((acc, d) => {
+    const prevOffset = acc.length > 0 ? acc[acc.length - 1].nextOffset : 0;
     const p = (d.val / total) * 100;
     const strokeDash = (p / 100) * circ;
-    const slice = {
+    acc.push({
       ...d,
       p,
       strokeDash: Math.max(0, strokeDash - gap),
-      offset: -currentOffset,
-    };
-    currentOffset += strokeDash + gap;
-    return slice;
-  });
+      offset: -prevOffset,
+      nextOffset: prevOffset + strokeDash + gap,
+    });
+    return acc;
+  }, []);
 
   return (
-    <div className="flex flex-col items-center gap-8 p-6">
-      <div className="relative w-[130px] h-[130px] shrink-0">
+    <div className="flex flex-col sm:flex-row items-center gap-5 sm:gap-6 p-4 sm:p-5">
+      <div
+        className="relative flex-shrink-0"
+        style={{ width: 140, height: 140 }}
+      >
         <svg viewBox="0 0 130 130" className="w-full h-full -rotate-90">
           <circle
             cx="65"
             cy="65"
             r={r}
             fill="none"
+            stroke="currentColor"
             strokeWidth="14"
-            className="text-slate-100 dark:text-slate-800/80 stroke-current"
+            className="text-slate-100 dark:text-slate-800"
           />
-          {slices.map((slice, i) => (
+          {slices.map((slice) => (
             <circle
-              key={i}
+              key={slice.label}
               cx="65"
               cy="65"
               r={r}
               fill="none"
               stroke={slice.color}
               strokeWidth="14"
-              strokeDasharray={`${slice.strokeDash} ${circ}`}
+              strokeDasharray={`${slice.strokeDash} ${circ - slice.strokeDash}`}
               strokeDashoffset={slice.offset}
-              strokeLinecap="round"
-              className="transition-all duration-1000 ease-out"
             />
           ))}
         </svg>
-        <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-[10px] font-bold tracking-wider text-slate-400 uppercase">
-            Total
+        <div className="absolute inset-0 flex items-center justify-center flex-col">
+          <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+            Monthly Spend
           </span>
-          <span className="text-xl font-black text-slate-800 dark:text-slate-100 tabular-nums">
+          <span className="text-base font-bold text-slate-900 dark:text-slate-100 tabular-nums">
             {fmtShort(total)}
           </span>
         </div>
+      </div>
+
+      <div className="space-y-2.5 flex-1 min-w-0 w-full">
+        {slices.slice(0, 5).map((slice) => (
+          <div key={slice.label}>
+            <div className="flex justify-between text-xs mb-0.5">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span
+                  className="w-2 h-2 rounded-full flex-shrink-0"
+                  style={{ backgroundColor: slice.color }}
+                />
+                <span className="text-slate-600 dark:text-slate-300 font-medium truncate">
+                  {slice.label}
+                </span>
+              </div>
+              <div className="flex items-center gap-2 flex-shrink-0 ml-2">
+                <span className="text-[10px] text-slate-400 dark:text-slate-500 tabular-nums">
+                  {slice.p.toFixed(1)}%
+                </span>
+                <span className="font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
+                  {fmt(slice.val, 0)}
+                </span>
+              </div>
+            </div>
+            <div className="h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <div
+                className="h-full rounded-full transition-all duration-500"
+                style={{
+                  width: `${slice.p}%`,
+                  backgroundColor: slice.color,
+                }}
+              />
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -276,30 +308,6 @@ function PremiumDonut({ data, total }: PremiumDonutProps) {
 
 export default function ExpenseTrackerCalculatorPage() {
   const resultRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      const dataParam = params.get('data');
-      if (dataParam) {
-        try {
-          const data = JSON.parse(decodeURIComponent(dataParam));
-          if (data.monthlyIncome !== undefined) setMonthlyIncome(data.monthlyIncome);
-          if (data.housing !== undefined) setHousing(data.housing);
-          if (data.utilities !== undefined) setUtilities(data.utilities);
-          if (data.food !== undefined) setFood(data.food);
-          if (data.transportation !== undefined) setTransportation(data.transportation);
-          if (data.entertainment !== undefined) setEntertainment(data.entertainment);
-          if (data.shopping !== undefined) setShopping(data.shopping);
-          if (data.healthcare !== undefined) setHealthcare(data.healthcare);
-          if (data.other !== undefined) setOther(data.other);
-          // Remove query param from URL without refreshing
-          window.history.replaceState({}, '', window.location.pathname);
-        } catch(e) {}
-      }
-    }
-  }, []);
-
   const { fmt, symbol } = useCurrency();
 
   const [monthlyIncome, setMonthlyIncome] = useState(6000);
@@ -312,34 +320,84 @@ export default function ExpenseTrackerCalculatorPage() {
   const [healthcare, setHealthcare] = useState(150);
   const [other, setOther] = useState(200);
 
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const dataParam = params.get("data");
+    if (!dataParam) return;
+
+    const timer = window.setTimeout(() => {
+      try {
+        const data = JSON.parse(decodeURIComponent(dataParam));
+        if (typeof data.monthlyIncome === "number")
+          setMonthlyIncome(data.monthlyIncome);
+        if (typeof data.housing === "number") setHousing(data.housing);
+        if (typeof data.utilities === "number") setUtilities(data.utilities);
+        if (typeof data.food === "number") setFood(data.food);
+        if (typeof data.transportation === "number")
+          setTransportation(data.transportation);
+        if (typeof data.entertainment === "number")
+          setEntertainment(data.entertainment);
+        if (typeof data.shopping === "number") setShopping(data.shopping);
+        if (typeof data.healthcare === "number") setHealthcare(data.healthcare);
+        if (typeof data.other === "number") setOther(data.other);
+        window.history.replaceState({}, "", window.location.pathname);
+      } catch {
+        // Ignore malformed shared query payload
+      }
+    }, 0);
+
+    return () => window.clearTimeout(timer);
+  }, []);
+
   const result = useMemo(() => {
+    const safeIncome = Math.max(0, monthlyIncome);
     const expenses = [
-      { label: "Housing", val: housing, color: "#3b82f6" }, // blue
-      { label: "Utilities", val: utilities, color: "#06b6d4" }, // cyan
-      { label: "Food", val: food, color: "#10b981" }, // emerald
-      { label: "Transportation", val: transportation, color: "#eab308" }, // yellow
-      { label: "Entertainment", val: entertainment, color: "#f97316" }, // orange
-      { label: "Shopping", val: shopping, color: "#ec4899" }, // pink
-      { label: "Healthcare", val: healthcare, color: "#ef4444" }, // red
-      { label: "Other", val: other, color: "#64748b" }, // slate
+      { label: "Housing", val: Math.max(0, housing), color: "#6366f1" },
+      { label: "Food & Dining", val: Math.max(0, food), color: "#10b981" },
+      {
+        label: "Transportation",
+        val: Math.max(0, transportation),
+        color: "#f59e0b",
+      },
+      {
+        label: "Entertainment",
+        val: Math.max(0, entertainment),
+        color: "#8b5cf6",
+      },
+      { label: "Shopping", val: Math.max(0, shopping), color: "#ec4899" },
+      { label: "Utilities", val: Math.max(0, utilities), color: "#06b6d4" },
+      { label: "Healthcare", val: Math.max(0, healthcare), color: "#f43f5e" },
+      { label: "Other", val: Math.max(0, other), color: "#64748b" },
     ];
 
     const total = expenses.reduce((sum, item) => sum + item.val, 0);
-    const leftOver = Math.max(0, monthlyIncome - total);
-    const overBudget = total > monthlyIncome && monthlyIncome > 0;
+    const leftOver = Math.max(0, safeIncome - total);
+    const deficit = Math.max(0, total - safeIncome);
+    const overBudget = safeIncome > 0 && total > safeIncome;
+    const netRatePct =
+      safeIncome > 0 ? ((safeIncome - total) / safeIncome) * 100 : 0;
 
-    let highestExpense = expenses[0];
-    expenses.forEach((item) => {
-      if (item.val > highestExpense.val) {
-        highestExpense = item;
-      }
-    });
+    const essentialsTotal =
+      Math.max(0, housing) +
+      Math.max(0, utilities) +
+      Math.max(0, food) +
+      Math.max(0, healthcare);
+    const discretionaryTotal = Math.max(0, total - essentialsTotal);
+
+    const sortedExpenses = [...expenses].sort((a, b) => b.val - a.val);
+    const highestExpense = sortedExpenses[0];
 
     return {
       expenses,
+      sortedExpenses,
       total,
       leftOver,
+      deficit,
       overBudget,
+      netRatePct,
+      essentialsTotal,
+      discretionaryTotal,
       highestExpense,
     };
   }, [
@@ -355,50 +413,48 @@ export default function ExpenseTrackerCalculatorPage() {
   ]);
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900/50">
-      <div ref={resultRef} className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
-        {/* Mobile Summary - Only visible on small screens */}
-        <div className="xl:hidden mb-6">
-          <div
-            className={`rounded-2xl bg-gradient-to-br ${result.overBudget ? "from-rose-600 via-rose-600 to-red-700" : "from-indigo-600 via-indigo-600 to-violet-700"} p-5 text-white shadow-xl`}
-          >
-            <div className="text-[10px] font-semibold uppercase tracking-[0.1em] text-white/80 mb-1">
-              Total Monthly Expenses
-            </div>
-            <div className="text-4xl font-bold tabular-nums tracking-tight">
-              {fmt(result.total)}
-            </div>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 xl:grid-cols-[1fr_380px] gap-5">
-          {/* LEFT — Inputs */}
-          <div className="space-y-5">
-            <SectionCard>
-              <SectionHead icon="💵" title="Income Setup" color="emerald" />
-              <div className="p-5">
-                <NumInput
-                  id="monthlyIncome"
-                  label="Monthly Income (Optional)"
-                  sub="Used to calculate remaining budget"
-                  value={monthlyIncome}
-                  onChange={setMonthlyIncome}
-                  prefix={symbol}
-                  min="0"
-                  step="100"
-                />
+    <div className="w-full">
+      <div ref={resultRef} className="w-full min-w-0">
+        <div className="grid grid-cols-1 lg:grid-cols-[360px_1fr] xl:grid-cols-[380px_1fr] gap-6 items-start w-full min-w-0">
+          {/* ── LEFT: Income & Expense Categories ── */}
+          <div className="bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm rounded-2xl border border-slate-200/90 dark:border-slate-800/90 p-5 sm:p-6 shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)] dark:shadow-[0_8px_24px_-8px_rgba(0,0,0,0.45)] space-y-4 w-full min-w-0">
+            <div className="flex items-center justify-between pb-3.5 border-b border-slate-100 dark:border-slate-800">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-sm shadow-sm">
+                  <i className="fas fa-receipt" aria-hidden="true" />
+                </div>
+                <div>
+                  <h2 className="text-base font-bold text-slate-900 dark:text-white leading-tight">
+                    Expense Parameters
+                  </h2>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Enter monthly income and spending categories
+                  </p>
+                </div>
               </div>
-            </SectionCard>
+            </div>
 
-            <SectionCard>
-              <SectionHead icon="💳" title="Expense Categories" color="rose" />
-              <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-5">
+            {/* Monthly Income */}
+            <NumInput
+              id="monthlyIncome"
+              label="Monthly Net Income"
+              value={monthlyIncome}
+              onChange={(v) => setMonthlyIncome(Math.max(0, v))}
+              prefix={symbol}
+              min="0"
+              step="100"
+            />
+
+            <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
+              <div className="text-xs font-bold text-slate-700 dark:text-slate-200 mb-3">
+                Monthly Expense Categories
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-3">
                 <NumInput
                   id="housing"
                   label="Housing"
-                  sub="Rent/Mortgage"
                   value={housing}
-                  onChange={setHousing}
+                  onChange={(v) => setHousing(Math.max(0, v))}
                   prefix={symbol}
                   min="0"
                   step="50"
@@ -406,39 +462,35 @@ export default function ExpenseTrackerCalculatorPage() {
                 <NumInput
                   id="utilities"
                   label="Utilities"
-                  sub="Water, Gas, Electric"
                   value={utilities}
-                  onChange={setUtilities}
+                  onChange={(v) => setUtilities(Math.max(0, v))}
                   prefix={symbol}
                   min="0"
                   step="10"
                 />
                 <NumInput
                   id="food"
-                  label="Food"
-                  sub="Groceries & Dining"
+                  label="Food & Dining"
                   value={food}
-                  onChange={setFood}
+                  onChange={(v) => setFood(Math.max(0, v))}
                   prefix={symbol}
                   min="0"
-                  step="50"
+                  step="25"
                 />
                 <NumInput
                   id="transportation"
                   label="Transportation"
-                  sub="Gas, Transit, Car"
                   value={transportation}
-                  onChange={setTransportation}
+                  onChange={(v) => setTransportation(Math.max(0, v))}
                   prefix={symbol}
                   min="0"
-                  step="50"
+                  step="25"
                 />
                 <NumInput
                   id="entertainment"
                   label="Entertainment"
-                  sub="Movies, Games, Fun"
                   value={entertainment}
-                  onChange={setEntertainment}
+                  onChange={(v) => setEntertainment(Math.max(0, v))}
                   prefix={symbol}
                   min="0"
                   step="20"
@@ -446,9 +498,8 @@ export default function ExpenseTrackerCalculatorPage() {
                 <NumInput
                   id="shopping"
                   label="Shopping"
-                  sub="Clothes, Goods"
                   value={shopping}
-                  onChange={setShopping}
+                  onChange={(v) => setShopping(Math.max(0, v))}
                   prefix={symbol}
                   min="0"
                   step="20"
@@ -456,152 +507,382 @@ export default function ExpenseTrackerCalculatorPage() {
                 <NumInput
                   id="healthcare"
                   label="Healthcare"
-                  sub="Medical, Insurance"
                   value={healthcare}
-                  onChange={setHealthcare}
+                  onChange={(v) => setHealthcare(Math.max(0, v))}
                   prefix={symbol}
                   min="0"
                   step="20"
                 />
                 <NumInput
                   id="other"
-                  label="Other"
-                  sub="Misc. Expenses"
+                  label="Other Expenses"
                   value={other}
-                  onChange={setOther}
+                  onChange={(v) => setOther(Math.max(0, v))}
                   prefix={symbol}
                   min="0"
                   step="20"
                 />
               </div>
-            </SectionCard>
-          </div>
-
-          {/* RIGHT — Results */}
-          <div className="space-y-4">
-            <div
-              className={`rounded-2xl bg-gradient-to-br ${
-                result.overBudget
-                  ? "from-rose-600 via-rose-600 to-red-700 shadow-rose-200 dark:shadow-rose-950"
-                  : "from-indigo-600 via-indigo-600 to-violet-700 shadow-indigo-200 dark:shadow-indigo-950"
-              } p-5 text-white shadow-xl`}
-            >
-              <div
-                className={`text-[10px] font-semibold uppercase tracking-[0.1em] mb-1 ${
-                  result.overBudget ? "text-rose-200" : "text-indigo-200"
-                }`}
-              >
-                Total Monthly Expenses
-              </div>
-              <div className="text-4xl font-bold tabular-nums tracking-tight mb-0.5">
-                {fmt(result.total)}
-              </div>
-              <div
-                className={`text-xs ${
-                  result.overBudget ? "text-rose-200" : "text-indigo-200"
-                }`}
-              >
-                across all categories
-              </div>
-
-              <div className="mt-4 pt-4 border-t border-white/15 grid grid-cols-2 gap-3">
-                <div>
-                  <div
-                    className={`text-[9px] font-semibold uppercase tracking-[0.1em] mb-0.5 ${
-                      result.overBudget ? "text-rose-200" : "text-indigo-200"
-                    }`}
-                  >
-                    Monthly Income
-                  </div>
-                  <div className="text-lg font-bold tabular-nums">
-                    {fmt(monthlyIncome)}
-                  </div>
-                </div>
-                <div>
-                  <div
-                    className={`text-[9px] font-semibold uppercase tracking-[0.1em] mb-0.5 ${
-                      result.overBudget ? "text-rose-200" : "text-indigo-200"
-                    }`}
-                  >
-                    {result.overBudget ? "Deficit" : "Remaining"}
-                  </div>
-                  <div className="text-lg font-bold tabular-nums">
-                    {result.overBudget ? "-" : ""}
-                    {fmt(Math.abs(monthlyIncome - result.total))}
-                  </div>
-                </div>
-              </div>
             </div>
 
+            {/* Cash Flow Feedback Pill */}
+            <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-slate-50/80 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800">
+              <div className="flex items-center gap-2">
+                <i
+                  className={`fas ${
+                    result.overBudget
+                      ? "fa-arrow-trend-down text-rose-500"
+                      : "fa-arrow-trend-up text-emerald-500"
+                  } text-xs`}
+                  aria-hidden="true"
+                />
+                <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  Monthly Cash Flow:
+                </span>
+              </div>
+              <span
+                className={`text-xs font-bold px-2.5 py-0.5 rounded-full tabular-nums ${
+                  result.overBudget
+                    ? "bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300"
+                    : "bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300"
+                }`}
+              >
+                {result.overBudget
+                  ? `-${fmt(result.deficit, 0)} Deficit`
+                  : `+${fmt(result.leftOver, 0)} Left`}
+              </span>
+            </div>
+          </div>
+
+          {/* ── RIGHT: Results & Insights ── */}
+          <div className="space-y-5 w-full min-w-0">
+            {/* Hero Monthly Expenses + Category Donut */}
+            <SectionCard className="border-indigo-500/20 dark:border-indigo-400/20">
+              <div
+                className={`relative overflow-hidden bg-gradient-to-br ${
+                  result.overBudget
+                    ? "from-rose-600 via-rose-600 to-amber-600 dark:from-rose-950 dark:via-slate-900 dark:to-rose-900/70"
+                    : "from-indigo-600 via-indigo-600 to-blue-600 dark:from-indigo-950 dark:via-slate-900 dark:to-indigo-900/70"
+                } p-4 sm:p-6 text-white`}
+              >
+                <div
+                  className="pointer-events-none absolute -top-16 -right-16 w-56 h-56 rounded-full opacity-20 blur-2xl"
+                  style={{
+                    background:
+                      "radial-gradient(circle, #ffffff 0%, transparent 70%)",
+                  }}
+                  aria-hidden="true"
+                />
+                <div className="relative z-10 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 sm:gap-4">
+                  <div className="min-w-0">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-indigo-100/80 mb-1">
+                      Total Monthly Expenses
+                    </div>
+                    <div className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold tabular-nums tracking-tight leading-none break-words">
+                      {fmt(result.total)}
+                      <span className="text-xs sm:text-sm font-medium text-indigo-100/85 ml-1.5">
+                        /mo
+                      </span>
+                    </div>
+                  </div>
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 text-xs font-semibold text-white self-start sm:self-end">
+                    <i
+                      className={`fas ${
+                        result.overBudget
+                          ? "fa-triangle-exclamation text-amber-300"
+                          : "fa-circle-check text-emerald-300"
+                      } text-[11px]`}
+                      aria-hidden="true"
+                    />
+                    {result.overBudget
+                      ? `Over Budget by ${fmt(result.deficit, 0)}`
+                      : monthlyIncome > 0
+                        ? `${result.netRatePct.toFixed(1)}% Income Saved`
+                        : "All Categories"}
+                  </div>
+                </div>
+
+                <div className="relative z-10 grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 pt-4 sm:pt-5 mt-4 sm:mt-5 border-t border-white/15">
+                  <div>
+                    <div className="text-[10px] text-indigo-100/75 uppercase tracking-wider font-semibold mb-0.5">
+                      Monthly Income
+                    </div>
+                    <div className="text-sm sm:text-base font-bold tabular-nums">
+                      {fmt(Math.max(0, monthlyIncome))}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] text-indigo-100/75 uppercase tracking-wider font-semibold mb-0.5">
+                      {result.overBudget ? "Monthly Deficit" : "Remaining Cash"}
+                    </div>
+                    <div className="text-sm sm:text-base font-bold tabular-nums">
+                      {result.overBudget
+                        ? `-${fmt(result.deficit)}`
+                        : fmt(result.leftOver)}
+                    </div>
+                  </div>
+                  <div className="col-span-2 sm:col-span-1">
+                    <div className="text-[10px] text-indigo-100/75 uppercase tracking-wider font-semibold mb-0.5">
+                      Annualized Spend
+                    </div>
+                    <div className="text-sm sm:text-base font-bold tabular-nums">
+                      {fmt(result.total * 12)}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <PremiumDonut data={result.expenses} total={result.total} />
+            </SectionCard>
+
+            {/* 4 Key Metrics Grid */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <StatPill
+                label="Top Expense"
+                value={fmt(result.highestExpense.val, 0)}
+                sub={result.highestExpense.label}
+                accent
+              />
+              <StatPill
+                label={result.overBudget ? "Budget Deficit" : "Leftover Budget"}
+                value={
+                  result.overBudget
+                    ? `-${fmt(result.deficit, 0)}`
+                    : fmt(result.leftOver, 0)
+                }
+                sub={result.overBudget ? "Exceeds income" : "Available to save"}
+              />
+              <StatPill
+                label="Savings Rate"
+                value={
+                  monthlyIncome > 0 ? `${result.netRatePct.toFixed(1)}%` : "—"
+                }
+                sub="Net of expenses"
+              />
+              <StatPill
+                label="Annual Spend"
+                value={fmt(result.total * 12, 0)}
+                sub="12-month projection"
+              />
+            </div>
+
+            {/* Cash Flow Summary & Budgeting Insights */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <SectionCard>
+                <SectionHead
+                  iconClass="fa-scale-balanced"
+                  title="Cash Flow Summary"
+                  color="indigo"
+                />
+                <div className="p-5">
+                  <div className="divide-y divide-slate-100 dark:divide-slate-800/70">
+                    <div className="flex justify-between py-2.5 first:pt-0 text-sm">
+                      <span className="text-slate-600 dark:text-slate-400">
+                        Monthly Net Income
+                      </span>
+                      <span className="font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                        {fmt(Math.max(0, monthlyIncome))}
+                      </span>
+                    </div>
+                    <div className="flex justify-between py-2.5 text-sm">
+                      <span className="text-slate-600 dark:text-slate-400">
+                        Essentials (Housing, Utils, Food, Health)
+                      </span>
+                      <span className="font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                        {fmt(result.essentialsTotal)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between py-2.5 text-sm">
+                      <span className="text-slate-600 dark:text-slate-400">
+                        Lifestyle &amp; Transport
+                      </span>
+                      <span className="font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                        {fmt(result.discretionaryTotal)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between py-2.5 text-sm text-amber-600 dark:text-amber-400">
+                      <span>Total Monthly Expenses</span>
+                      <span className="font-semibold tabular-nums">
+                        - {fmt(result.total)}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="mt-3 pt-3 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center text-sm font-bold text-slate-900 dark:text-white">
+                    <span>
+                      {result.overBudget ? "Net Monthly Deficit" : "Net Surplus"}
+                    </span>
+                    <span
+                      className={`text-base tabular-nums ${
+                        result.overBudget
+                          ? "text-rose-600 dark:text-rose-400"
+                          : "text-emerald-600 dark:text-emerald-400"
+                      }`}
+                    >
+                      {result.overBudget
+                        ? `-${fmt(result.deficit)}`
+                        : `+${fmt(result.leftOver)}`}
+                    </span>
+                  </div>
+                </div>
+              </SectionCard>
+
+              <SectionCard>
+                <SectionHead
+                  iconClass="fa-lightbulb"
+                  title="Budgeting Insights"
+                  color="amber"
+                />
+                <div className="p-5 space-y-3.5">
+                  <div className="p-3.5 rounded-xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/60">
+                    <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                      Your largest outlay is{" "}
+                      <span className="font-semibold text-slate-900 dark:text-white">
+                        {result.highestExpense.label}
+                      </span>{" "}
+                      at{" "}
+                      <span className="font-bold text-indigo-600 dark:text-indigo-400 tabular-nums">
+                        {fmt(result.highestExpense.val)}/mo
+                      </span>
+                      {result.total > 0 &&
+                        ` (${((result.highestExpense.val / result.total) * 100).toFixed(1)}% of total spending)`}
+                      .
+                    </p>
+                  </div>
+
+                  {result.overBudget ? (
+                    <div className="bg-rose-50 dark:bg-rose-950/30 rounded-xl p-3.5 border border-rose-200/70 dark:border-rose-900/40">
+                      <p className="text-xs sm:text-sm text-rose-700 dark:text-rose-300 font-medium leading-relaxed">
+                        <strong>Over-Budget Alert:</strong> Monthly expenses
+                        exceed your income by{" "}
+                        <span className="font-bold tabular-nums">
+                          {fmt(result.deficit)}
+                        </span>
+                        . Trimming flexible categories like Entertainment and
+                        Shopping can help rebalance your cash flow.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="p-3.5 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900/50">
+                      <p className="text-xs sm:text-sm text-emerald-800 dark:text-emerald-300 leading-relaxed">
+                        <strong>50/30/20 Check:</strong>{" "}
+                        {monthlyIncome > 0
+                          ? `You retain ${result.netRatePct.toFixed(1)}% (${fmt(result.leftOver)}/mo) for savings, investing, or debt payoff — ${
+                              result.netRatePct >= 20
+                                ? "meeting the 20% savings benchmark."
+                                : `aiming for ${fmt(monthlyIncome * 0.2)}/mo hits the 20% savings target.`
+                            }`
+                          : `Total monthly expenses are ${fmt(result.total)} (${fmt(result.total * 12)}/year).`}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </SectionCard>
+            </div>
+
+            {/* Category Breakdown Table */}
             <SectionCard>
-              <SectionHead icon="📈" title="Key Metrics" color="emerald" />
-              <div className="p-5 space-y-3">
-                <StatPill
-                  label="Highest Expense"
-                  value={fmt(result.highestExpense.val)}
-                  sub={result.highestExpense.label}
-                  accent
-                />
-                <StatPill
-                  label="Leftover Budget"
-                  value={fmt(result.leftOver)}
-                  sub="after expenses"
-                />
-                <StatPill
-                  label="Budget Status"
-                  value={result.overBudget ? "Over Budget" : "Under Budget"}
-                  sub={result.overBudget ? "Warning" : "Good Standing"}
-                />
+              <SectionHead
+                iconClass="fa-table-list"
+                title="Category Spending Breakdown"
+                badge={`${result.sortedExpenses.filter((e) => e.val > 0).length} active`}
+                color="indigo"
+              />
+              <div className="overflow-x-auto min-w-0 w-full max-w-full [-webkit-overflow-scrolling:touch]">
+                <table className="w-full border-collapse min-w-[540px] text-sm">
+                  <thead>
+                    <tr className="border-b border-slate-200 dark:border-slate-800">
+                      {[
+                        { label: "Category", align: "text-left" },
+                        { label: "Monthly", align: "text-right" },
+                        { label: "Annual", align: "text-right" },
+                        { label: "% of Spend", align: "text-right" },
+                        { label: "% of Income", align: "text-right" },
+                      ].map((h) => (
+                        <th
+                          key={h.label}
+                          className={`bg-slate-50/95 dark:bg-slate-800/95 text-slate-600 dark:text-slate-300 px-4 py-3 ${h.align} font-semibold uppercase whitespace-nowrap text-[11px] tracking-wider border-b border-slate-200 dark:border-slate-700`}
+                        >
+                          {h.label}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
+                    {result.sortedExpenses.map((item) => {
+                      const spendShare =
+                        result.total > 0 ? (item.val / result.total) * 100 : 0;
+                      const incomeShare =
+                        monthlyIncome > 0
+                          ? (item.val / monthlyIncome) * 100
+                          : 0;
+                      return (
+                        <tr
+                          key={item.label}
+                          className="bg-white dark:bg-slate-900/60 even:bg-slate-50/40 dark:even:bg-slate-900/30 hover:bg-indigo-50/60 dark:hover:bg-indigo-950/25 transition-colors"
+                        >
+                          <td className="px-4 py-2.5 text-slate-800 dark:text-slate-100 font-medium whitespace-nowrap text-xs">
+                            <span className="inline-flex items-center gap-2">
+                              <span
+                                className="w-2.5 h-2.5 rounded-full flex-shrink-0"
+                                style={{ backgroundColor: item.color }}
+                              />
+                              {item.label}
+                            </span>
+                          </td>
+                          <td className="px-4 py-2.5 text-right text-indigo-600 dark:text-indigo-400 font-semibold whitespace-nowrap tabular-nums text-xs">
+                            {fmt(item.val)}
+                          </td>
+                          <td className="px-4 py-2.5 text-right text-slate-600 dark:text-slate-300 whitespace-nowrap tabular-nums text-xs">
+                            {fmt(item.val * 12, 0)}
+                          </td>
+                          <td className="px-4 py-2.5 text-right text-slate-700 dark:text-slate-200 font-medium whitespace-nowrap tabular-nums text-xs">
+                            {spendShare.toFixed(1)}%
+                          </td>
+                          <td className="px-4 py-2.5 text-right text-slate-500 dark:text-slate-400 whitespace-nowrap tabular-nums text-xs">
+                            {monthlyIncome > 0
+                              ? `${incomeShare.toFixed(1)}%`
+                              : "—"}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
             </SectionCard>
 
-            <SectionCard>
-              <SectionHead icon="📊" title="Expense Breakdown" color="indigo" />
-              <div className="p-0">
-                <PremiumDonut data={result.expenses} total={result.total} />
-              </div>
-              <div className="divide-y divide-slate-100 dark:divide-slate-700/60 max-h-[300px] overflow-y-auto">
-                {result.expenses
-                  .filter((e) => e.val > 0)
-                  .sort((a, b) => b.val - a.val)
-                  .map((item) => (
-                    <div
-                      key={item.label}
-                      className="flex justify-between items-center px-5 py-3 text-sm hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors"
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <span
-                          className="w-2.5 h-2.5 rounded-full"
-                          style={{ backgroundColor: item.color }}
-                        />
-                        <span className="text-slate-600 dark:text-slate-300 font-medium">
-                          {item.label}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <span className="text-xs font-semibold text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md">
-                          {((item.val / result.total) * 100).toFixed(1)}%
-                        </span>
-                        <span className="font-bold text-slate-800 dark:text-slate-100 tabular-nums min-w-[70px] text-right">
-                          {symbol}
-                          {fmt(item.val)}
-                        </span>
-                      </div>
-                    </div>
-                  ))}
-              </div>
-            </SectionCard>
+            {/* Disclaimer Note */}
+            <footer className="px-5 py-3.5 bg-white/80 dark:bg-slate-900/70 rounded-2xl border border-slate-200/80 dark:border-slate-800/80">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                <strong className="text-slate-700 dark:text-slate-300 font-semibold">
+                  Note:
+                </strong>{" "}
+                For budgeting estimates only. Using after-tax monthly income
+                gives the clearest view of your real monthly cash flow and
+                savings capacity.
+              </p>
+            </footer>
           </div>
         </div>
-      
-        <CalculatorActions
-          calculatorId="expense-tracker-calculator"
-          calculatorName="Expense Tracker Calculator"
-          inputData={{ monthlyIncome, housing, utilities, food, transportation, entertainment, shopping, healthcare, other }}
-          resultData={result || {}}
-          resultRef={resultRef}
-        />
       </div>
+
+      <CalculatorActions
+        calculatorId="expense-tracker-calculator"
+        calculatorName="Expense Tracker Calculator"
+        inputData={{
+          monthlyIncome,
+          housing,
+          utilities,
+          food,
+          transportation,
+          entertainment,
+          shopping,
+          healthcare,
+          other,
+        }}
+        resultData={result || {}}
+        resultRef={resultRef}
+      />
     </div>
   );
 }

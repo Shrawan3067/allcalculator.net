@@ -653,18 +653,19 @@ export default function CreditScoreSimulator() {
   const resultRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
+    if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
-      const dataParam = params.get('data');
+      const dataParam = params.get("data");
       if (dataParam) {
         try {
           const data = JSON.parse(decodeURIComponent(dataParam));
           if (data.factors !== undefined) setFactors(data.factors);
-          if (data.activeProfile !== undefined) setActiveProfile(data.activeProfile);
+          if (data.activeProfile !== undefined)
+            setActiveProfile(data.activeProfile);
           if (data.showTips !== undefined) setShowTips(data.showTips);
           // Remove query param from URL without refreshing
-          window.history.replaceState({}, '', window.location.pathname);
-        } catch(e) {}
+          window.history.replaceState({}, "", window.location.pathname);
+        } catch (e) {}
       }
     }
   }, []);
@@ -721,7 +722,10 @@ export default function CreditScoreSimulator() {
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-900 rounded-xl">
-      <div ref={resultRef} className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+      <div
+        ref={resultRef}
+        className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12"
+      >
         {/* ── Profile Tabs ─────────────────────────────────────────── */}
         <div className="mb-6">
           <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
@@ -1033,7 +1037,7 @@ export default function CreditScoreSimulator() {
             guidance.
           </p>
         </footer>
-      
+
         <CalculatorActions
           calculatorId="credit-score-simulator"
           calculatorName="Credit Score Simulator"

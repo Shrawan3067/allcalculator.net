@@ -129,7 +129,7 @@ export default function Page() {
       />
       <main className="max-w-7xl w-full min-w-0 mx-auto space-y-8">
         {/* ——— HERO HEADER ——— */}
-        <div className="relative pt-6 pb-4 border-b border-slate-100 dark:border-slate-800">
+        <div className="relative pt-6 pb-4 border-b border-slate-200/80 dark:border-slate-800/80">
           <div className="space-y-3">
             <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight flex items-center gap-2.5 sm:gap-3">
               <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-indigo-600 dark:bg-indigo-500 text-white flex items-center justify-center text-base sm:text-lg shadow-sm flex-shrink-0">
@@ -178,17 +178,17 @@ export default function Page() {
               <Link
                 key={calc.href}
                 href={calc.href}
-                className="group flex items-center justify-between p-3.5 bg-white dark:bg-slate-900 rounded-xl border border-slate-200/90 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500 hover:shadow-sm transition-all duration-150"
+                className="group flex items-center justify-between p-3.5 bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm rounded-xl border border-slate-200/90 dark:border-slate-800/90 shadow-xs hover:border-indigo-400 dark:hover:border-indigo-500 hover:shadow-md dark:hover:shadow-[0_8px_20px_-6px_rgba(0,0,0,0.45)] transition-all duration-150"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xs group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                  <span className="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xs group-hover:bg-indigo-600 dark:group-hover:bg-indigo-500 group-hover:text-white transition-colors">
                     <i className={`fas ${calc.icon}`} aria-hidden="true" />
                   </span>
                   <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
                     {calc.name}
                   </span>
                 </div>
-                <i className="fas fa-chevron-right text-[10px] text-slate-300 dark:text-slate-600 group-hover:text-indigo-500 group-hover:translate-x-0.5 transition-all" />
+                <i className="fas fa-chevron-right text-[10px] text-slate-400 dark:text-slate-500 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 group-hover:translate-x-0.5 transition-all" />
               </Link>
             ))}
           </div>
