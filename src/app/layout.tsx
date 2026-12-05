@@ -101,14 +101,13 @@ export default function RootLayout({
         ></script>
       </head>
       <body className={`${poppins.variable} relative min-h-screen flex flex-col`}>
-        {/* Global clean ambient canvas & subtle precision dot backdrop */}
+        {/* Global clean ambient canvas backdrop */}
         <div
           aria-hidden="true"
           className="fixed inset-0 -z-10 pointer-events-none overflow-hidden app-bg-canvas"
         >
-          <div className="absolute inset-0 app-bg-grid" />
           <div
-            className="absolute -top-32 left-1/2 -translate-x-1/2 w-[1100px] h-[420px] rounded-full opacity-50 dark:opacity-35 blur-3xl"
+            className="absolute -top-32 left-1/2 -translate-x-1/2 w-[1100px] h-[420px] rounded-full opacity-55 dark:opacity-35 blur-3xl"
             style={{
               background:
                 "radial-gradient(closest-side, rgba(59, 130, 246, 0.12), rgba(99, 102, 241, 0.05), transparent)",

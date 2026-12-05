@@ -145,18 +145,15 @@ export default function SitemapPage() {
   return (
     <div className="max-w-[1100px] mx-auto px-4 sm:px-8 py-8 pb-16">
       {/* Hero */}
-      <section className="rounded-2xl overflow-hidden mb-8 bg-gradient-to-br from-indigo-600 to-indigo-500 text-white py-8 px-5 sm:py-10 sm:px-8 relative">
-        {/* Dotted background pattern */}
+      <section className="rounded-2xl overflow-hidden mb-8 bg-gradient-to-br from-blue-600 via-indigo-600 to-indigo-700 text-white py-8 px-5 sm:py-10 sm:px-8 relative shadow-[0_14px_34px_-10px_rgba(79,70,229,0.25)]">
+        {/* Smooth ambient sheen */}
         <div
-          className="pointer-events-none absolute inset-0 opacity-20"
+          className="pointer-events-none absolute inset-0"
           style={{
-            backgroundImage:
-              "radial-gradient(circle, rgba(255,255,255,0.9) 1px, transparent 1px)",
-            backgroundSize: "15px 15px",
+            background:
+              "radial-gradient(ellipse 65% 80% at 85% 0%, rgba(255,255,255,0.18), transparent 70%)",
           }}
         />
-
-        <div className="pointer-events-none absolute inset-0 bg-indigo-600/20" />
 
         <div className="relative z-10">
           <h1 className="text-[clamp(1.75rem,4vw,2.5rem)] font-extrabold mb-2 tracking-tight">

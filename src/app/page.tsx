@@ -727,15 +727,14 @@ export default function HomePage() {
         {/* ——— BOTTOM CTA BANNER ——— */}
         <section
           aria-labelledby="cta-heading"
-          className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-indigo-600 via-indigo-700 to-purple-800 text-white p-8 sm:p-12 md:p-16 text-center shadow-xl shadow-indigo-500/10"
+          className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-blue-600 via-indigo-600 to-violet-700 text-white p-8 sm:p-12 md:p-16 text-center shadow-[0_20px_50px_-12px_rgba(79,70,229,0.28)]"
         >
-          {/* Subtle grid pattern overlay */}
+          {/* Smooth ambient light sheen */}
           <div
-            className="absolute inset-0 opacity-10 pointer-events-none"
+            className="absolute inset-0 pointer-events-none"
             style={{
-              backgroundImage:
-                "radial-gradient(circle at 1px 1px, white 1px, transparent 0)",
-              backgroundSize: "28px 28px",
+              background:
+                "radial-gradient(ellipse 70% 60% at 20% 0%, rgba(255,255,255,0.16), transparent 70%), radial-gradient(ellipse 50% 50% at 85% 100%, rgba(56,189,248,0.16), transparent 70%)",
             }}
             aria-hidden="true"
           />
