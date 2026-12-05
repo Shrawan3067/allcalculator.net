@@ -204,21 +204,21 @@ export default function Navbar() {
           --nb-divider: #f0f0f4;
         }
         .dark {
-          --nb-sidebar-bg: #111116;
-          --nb-border: #232330;
-          --nb-text: #f0eef8;
-          --nb-text2: #7a7890;
+          --nb-sidebar-bg: #0b1120;
+          --nb-border: #1e293b;
+          --nb-text: #f1f5f9;
+          --nb-text2: #94a3b8;
           --nb-active-border: rgba(129,140,248,0.3);
-          --nb-active-bg: rgba(129,140,248,0.08);
+          --nb-active-bg: rgba(129,140,248,0.1);
           --nb-active-text: #818cf8;
-          --nb-hover-bg: #18181f;
-          --nb-section-label: #5e5c70;
-          --nb-divider: #1a1a24;
+          --nb-hover-bg: #131c31;
+          --nb-section-label: #64748b;
+          --nb-divider: #172033;
         }
       `}</style>
 
       <nav
-        className="fixed w-full top-0 z-[100] bg-white dark:bg-slate-950 border-b border-slate-200/50 dark:border-slate-800/50 shadow-sm"
+        className="fixed w-full top-0 z-[100] bg-white/85 dark:bg-[#070b14]/85 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800/70 shadow-[0_1px_3px_rgba(15,23,42,0.04)]"
         aria-label="Main navigation"
       >
         {/* ── Main bar ── */}
@@ -308,7 +308,7 @@ export default function Navbar() {
         </div>
 
         {/* ── Sub-nav (desktop only) ── */}
-        <div className="hidden lg:block border-t border-slate-200/50 dark:border-slate-800/50 bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm">
+        <div className="hidden lg:block border-t border-slate-200/60 dark:border-slate-800/60 bg-[#f8fafd]/75 dark:bg-[#0b1120]/70 backdrop-blur-md">
           <div className="px-4 sm:px-6 lg:px-8">
             <ul className="flex justify-between items-center gap-0.5 overflow-x-auto text-sm font-medium text-slate-800 dark:text-slate-400 whitespace-nowrap [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none']">
               {SUB_CATEGORIES.map((cat) => {

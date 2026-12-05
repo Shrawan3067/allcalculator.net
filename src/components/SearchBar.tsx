@@ -177,9 +177,9 @@ export default function SearchBar({
       {variant === "hero" && (
         <label
           htmlFor="searchInput"
-          className="block text-md font-medium text-slate-800 dark:text-slate-100 mb-2 ml-3"
+          className="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-2 ml-1"
         >
-          Find Your Calculator
+          What would you like to calculate?
         </label>
       )}
       <form
@@ -208,23 +208,23 @@ export default function SearchBar({
           aria-autocomplete="list"
           aria-expanded={open}
           aria-controls="searchResultsList"
-          className={`w-full border-[1.5px] border-slate-200 dark:bg-slate-900 dark:border-slate-800 rounded-full text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:bg-white dark:focus:bg-slate-950 focus:outline-none focus:border-blue-600 ${
+          className={`w-full border rounded-full text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none transition-all duration-150 ${
             variant === "hero"
-              ? "bg-white shadow-sm dark:shadow-none py-2.5 sm:py-3 pl-4 sm:pl-5 pr-12 sm:pr-14 text-sm sm:text-base"
-              : "bg-gray-100 py-2.5 pl-4 pr-10 text-sm"
+              ? "bg-white/95 dark:bg-slate-900/95 border-slate-200/90 dark:border-slate-800 shadow-[0_8px_24px_-8px_rgba(15,23,42,0.08)] dark:shadow-[0_8px_24px_-8px_rgba(0,0,0,0.45)] focus:bg-white dark:focus:bg-slate-950 focus:border-indigo-500 dark:focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 py-3 sm:py-3.5 pl-5 pr-14 text-sm sm:text-base"
+              : "bg-slate-100/85 dark:bg-slate-900 border-slate-200 dark:border-slate-800 focus:bg-white dark:focus:bg-slate-950 focus:border-blue-600 py-2.5 pl-4 pr-10 text-sm"
           }`}
         />
         <button
           type="submit"
           aria-label="Submit search"
-          className={`absolute right-1 top-1/2 -translate-y-1/2 rounded-full text-gray-500 flex items-center justify-center hover:opacity-90 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+          className={`absolute top-1/2 -translate-y-1/2 rounded-full flex items-center justify-center transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
             variant === "hero"
-              ? "w-10 h-10 sm:w-12 sm:h-12 right-0.5"
-              : "w-10 h-8"
+              ? "right-1.5 w-9 h-9 sm:w-10 sm:h-10 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white shadow-sm shadow-indigo-600/20"
+              : "right-1 w-10 h-8 text-gray-500 hover:opacity-90"
           }`}
         >
           <i
-            className={`fas fa-search ${variant === "hero" ? "text-lg sm:text-xl" : "text-lg"}`}
+            className={`fas fa-search ${variant === "hero" ? "text-sm sm:text-base" : "text-lg"}`}
             aria-hidden="true"
           />
         </button>

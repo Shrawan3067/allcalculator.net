@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Logo from "./Logo";
 import DollarIcon from "./DollarIcon";
+import { TOTAL_CALCULATORS } from "@/lib/calculator-count";
 
 const CATEGORIES = [
   { label: "Finance", href: "/finance", icon: "fa-dollar-sign" },
@@ -57,7 +58,7 @@ const SOCIALS = [
 
 export default function Footer() {
   return (
-    <footer className="w-full mt-10 lg:mt-15 bg-white dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800">
+    <footer className="w-full mt-10 lg:mt-15 bg-white/90 dark:bg-[#090e1a]/95 backdrop-blur-sm border-t border-slate-200/80 dark:border-slate-800/80">
       <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-6">
         {/* Main Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-10 lg:gap-8 mb-8">
@@ -67,7 +68,7 @@ export default function Footer() {
               <Logo />
             </div>
             <p className="text-slate-800 dark:text-slate-100 text-sm leading-relaxed mb-8 max-w-sm">
-              Your trusted source for over 750 free online calculators. We build
+              Your trusted source for {TOTAL_CALCULATORS} free online calculators. We build
               fast, accurate, and easy-to-use tools to help you solve everyday
               problems.
             </p>
@@ -193,7 +194,7 @@ export default function Footer() {
       </div>
 
       {/* Bottom Bar */}
-      <div className="bg-slate-50 dark:bg-[#06090f] border-t border-slate-200 dark:border-slate-800">
+      <div className="bg-[#f6f8fc]/90 dark:bg-[#060911] border-t border-slate-200/80 dark:border-slate-800/80">
         <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row items-center justify-between gap-6">
           {/* Copyright */}
           <div className="text-sm text-slate-500 dark:text-slate-400">

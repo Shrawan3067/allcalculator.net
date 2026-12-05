@@ -4,6 +4,7 @@ import { CALCULATORS } from "@/data/calculators";
 import { US_STATES } from "@/data/states";
 import { STATE_CALCULATORS } from "@/data/stateCalculators";
 import { getStateCalculatorUrl } from "@/lib/seo/state-seo";
+import { TOTAL_CALCULATORS } from "@/lib/calculator-count";
 
 export const metadata: Metadata = {
   alternates: {
@@ -139,8 +140,7 @@ const STATIC_PAGES = [
 ];
 
 export default function SitemapPage() {
-  const total =
-    CALCULATORS.length + US_STATES.length * STATE_CALCULATORS.length;
+  const total = TOTAL_CALCULATORS;
 
   return (
     <div className="max-w-[1100px] mx-auto px-4 sm:px-8 py-8 pb-16">
@@ -213,21 +213,21 @@ export default function SitemapPage() {
                   <Link
                     key={c.href}
                     href={c.href}
-                    className="flex items-center gap-3 px-5 py-3.5 bg-white dark:bg-slate-900 transition-colors group"
+                    className="flex items-center gap-3 px-5 py-3.5 bg-white dark:bg-slate-900 hover:bg-[#F8FAFF] dark:hover:bg-[#172554]/60 transition-colors group"
                   >
                     <div
-                      className={`w-7 h-7 rounded-lg ${cat.bg} border ${cat.border} flex items-center justify-center flex-shrink-0`}
+                      className={`w-7 h-7 rounded-lg ${cat.bg} border ${cat.border} flex items-center justify-center flex-shrink-0 transition-colors group-hover:border-blue-200 dark:group-hover:border-indigo-700/70`}
                     >
                       <i
-                        className={`fas ${c.icon} text-xs text-[#0000FF] dark:text-blue-400 group-hover:text-blue-700 dark:group-hover:text-blue-500`}
+                        className={`fas ${c.icon} text-xs text-[#0000FF] dark:text-[#93A8FF] group-hover:text-[#0000CC] dark:group-hover:text-[#C7D2FE] transition-colors`}
                       />
                     </div>
 
-                    <span className="text-sm text-[#0000FF] underline dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-500 hover:underline transition-colors font-medium">
+                    <span className="text-sm text-[#0000FF] underline dark:text-[#93A8FF] group-hover:text-[#0000CC] dark:group-hover:text-[#C7D2FE] transition-colors font-medium">
                       {c.name}
                     </span>
 
-                    <i className="fas fa-chevron-right text-[10px] text-blue-700 dark:text-blue-500 ml-auto opacity-0 group-hover:opacity-100 transition-opacity" />
+                    <i className="fas fa-chevron-right text-[10px] text-[#0000CC] dark:text-[#C7D2FE] ml-auto opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
                   </Link>
                 ))}
               </div>
@@ -265,7 +265,7 @@ export default function SitemapPage() {
                     <Link
                       key={`${state.id}-${calc.id}`}
                       href={path}
-                      className="block text-xs text-blue-500 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-500 hover:underline py-1"
+                      className="block text-xs text-blue-500 dark:text-[#93A8FF] hover:text-[#0000CC] dark:hover:text-[#C7D2FE] hover:bg-[#F8FAFF] dark:hover:bg-[#172554]/60 hover:underline px-2 -mx-2 py-1 rounded-md transition-colors"
                     >
                       {state.name} {calc.nameTemplate.replace("{state}", "")}
                     </Link>

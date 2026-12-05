@@ -597,11 +597,11 @@ export default function ScientificCalculator() {
   // Tailwind CSS classes matching nextjs design
   const base =
     "relative flex items-center justify-center rounded-md sm:rounded-lg text-xs sm:text-sm md:text-base font-semibold cursor-pointer border-[1.5px] sm:border-2 py-2.5 sm:py-3 md:py-3.5 px-1 sm:px-2 transition-all duration-150 active:scale-95 touch-manipulation select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:z-10";
-  const num = `${base} bg-slate-50 dark:bg-slate-950/40 border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100 hover:bg-indigo-500 hover:text-white hover:border-indigo-500 dark:hover:bg-indigo-500`;
-  const op = `${base} bg-gradient-to-br from-indigo-500 to-indigo-700 text-white border-transparent hover:opacity-90 shadow-sm sm:shadow-md`;
-  const fn = `${base} bg-gradient-to-br from-violet-500 to-violet-700 text-white border-transparent hover:opacity-90 shadow-sm sm:shadow-md`;
-  const act = `${base} bg-gradient-to-br from-pink-500 to-rose-600 text-white border-transparent hover:opacity-90 shadow-sm sm:shadow-md`;
-  const eq = `${base} bg-gradient-to-br from-emerald-500 to-emerald-700 text-white border-transparent hover:opacity-90 shadow-sm sm:shadow-md`;
+  const num = `${base} bg-white dark:bg-slate-800/90 border-slate-200/90 dark:border-slate-700/80 text-slate-900 dark:text-slate-100 shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:bg-slate-50 hover:border-indigo-300 dark:hover:bg-slate-700/90 dark:hover:border-indigo-500/60`;
+  const op = `${base} bg-indigo-50/90 dark:bg-indigo-950/60 border-indigo-200/70 dark:border-indigo-800/60 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-600 hover:text-white hover:border-indigo-600 dark:hover:bg-indigo-600 dark:hover:text-white dark:hover:border-indigo-500`;
+  const fn = `${base} bg-slate-100/90 dark:bg-slate-800/45 border-slate-200/70 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200/80 hover:text-slate-900 dark:hover:bg-slate-800/80 dark:hover:text-white`;
+  const act = `${base} bg-rose-50/90 dark:bg-rose-950/50 border-rose-200/70 dark:border-rose-800/50 text-rose-600 dark:text-rose-400 hover:bg-rose-500 hover:text-white hover:border-rose-500 dark:hover:bg-rose-600 dark:hover:text-white dark:hover:border-rose-500`;
+  const eq = `${base} bg-gradient-to-r from-indigo-600 to-blue-600 text-white border-transparent hover:from-indigo-500 hover:to-blue-500 shadow-sm sm:shadow-md shadow-indigo-600/20`;
 
   const FN_CLS = "fn";
   const OP_CLS = "op";
@@ -689,7 +689,7 @@ export default function ScientificCalculator() {
       tabIndex={0}
       role="application"
       aria-label="Scientific calculator"
-      className="bg-[#F8F9FB] dark:bg-slate-900 rounded-xl sm:rounded-2xl p-2.5 sm:p-4 md:p-6 border border-slate-200 dark:border-slate-800 shadow-md w-full max-w-full mx-auto focus:outline-none"
+      className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 md:p-6 border border-slate-200/90 dark:border-slate-800/90 shadow-[0_20px_50px_-12px_rgba(15,23,42,0.10),0_4px_12px_-2px_rgba(15,23,42,0.04)] dark:shadow-[0_20px_50px_-12px_rgba(0,0,0,0.6)] ring-1 ring-slate-900/[0.03] dark:ring-white/[0.04] w-full max-w-full mx-auto focus:outline-none"
       onMouseDown={() => ref.current?.focus()}
       onBlur={(e: React.FocusEvent<HTMLDivElement>) => {
         if (!e.currentTarget.contains(e.relatedTarget)) ref.current?.blur();

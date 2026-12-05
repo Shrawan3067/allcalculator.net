@@ -17,16 +17,16 @@
   --other: #d946ef;
 
   /* Light theme colors */
-  --bg-light: #ffffff;
-  --surface-light: #f8fafc;
+  --bg-light: #f6f8fc;
+  --surface-light: #ffffff;
   --border-light: #e2e8f0;
-  --text-light: #1e293b;
+  --text-light: #0f172a;
   --muted-light: #64748b;
 }
 
 .dark {
   /* Dark theme colors */
-  --bg-dark: #020617;
+  --bg-dark: #070b14;
   --surface-dark: #0f172a;
   --border-dark: #1e293b;
   --text-dark: #f1f5f9;
@@ -49,9 +49,9 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 
-  background-color: #f3f4f6;
+  background-color: #f6f8fc;
 
-  color: #1e293b;
+  color: #0f172a;
   line-height: 1.6;
 
   transition:
@@ -67,11 +67,89 @@ body.theme-changing *::after {
   transition: none !important;
 }
 
-/* Dark Theme - deeper rich obsidian dark */
+/* Dark Theme - deep midnight navy-slate */
 .dark body {
-  background-color: #030712;
+  background-color: #070b14;
 
   color: #f1f5f9;
+}
+
+/* ========== GLOBAL AMBIENT BACKGROUND ========== */
+.app-bg-canvas {
+  background-color: #f6f8fc;
+  background-image:
+    radial-gradient(
+      ellipse 85% 50% at 15% -10%,
+      rgba(59, 130, 246, 0.085),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 70% 45% at 88% -8%,
+      rgba(99, 102, 241, 0.075),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 65% 45% at 50% 45%,
+      rgba(14, 165, 233, 0.035),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 75% 40% at 50% 102%,
+      rgba(99, 102, 241, 0.045),
+      transparent 70%
+    );
+}
+
+.dark .app-bg-canvas {
+  background-color: #070b14;
+  background-image:
+    radial-gradient(
+      ellipse 85% 50% at 15% -10%,
+      rgba(59, 130, 246, 0.13),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 70% 45% at 88% -8%,
+      rgba(99, 102, 241, 0.11),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 65% 45% at 50% 45%,
+      rgba(14, 165, 233, 0.045),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 75% 40% at 50% 102%,
+      rgba(79, 70, 229, 0.07),
+      transparent 70%
+    );
+}
+
+.app-bg-grid {
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    rgba(79, 70, 229, 0.09) 1px,
+    transparent 0
+  );
+  background-size: 26px 26px;
+  -webkit-mask-image: radial-gradient(
+    ellipse 90% 75% at 50% 12%,
+    #000 35%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    ellipse 90% 75% at 50% 12%,
+    #000 35%,
+    transparent 100%
+  );
+}
+
+.dark .app-bg-grid {
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    rgba(148, 163, 184, 0.09) 1px,
+    transparent 0
+  );
 }
 
 /* ========== SCROLLBAR ========== */
@@ -80,21 +158,21 @@ body.theme-changing *::after {
 }
 
 ::-webkit-scrollbar-track {
-  background: #f8fafc;
+  background: #f1f5f9;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(to bottom, #6366f1, #8b5cf6);
+  background: linear-gradient(to bottom, #3b82f6, #6366f1);
 
   border-radius: 999px;
 }
 
 .dark ::-webkit-scrollbar-track {
-  background: #0f172a;
+  background: #070b14;
 }
 
 .dark ::-webkit-scrollbar-thumb {
-  background: linear-gradient(to bottom, #818cf8, #a78bfa);
+  background: linear-gradient(to bottom, #60a5fa, #818cf8);
 }
 
 /* ========== ANIMATIONS ========== */

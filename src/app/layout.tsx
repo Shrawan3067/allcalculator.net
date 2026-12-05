@@ -13,6 +13,7 @@ import { CurrencyProvider } from "@/contexts/CurrencyContext";
 import GlobalTopBanner from "@/components/GlobalTopBanner";
 import GlobalBottomBanner from "@/components/GlobalBottomBanner";
 import { Providers } from "@/components/Providers";
+import { TOTAL_CALCULATORS } from "@/lib/calculator-count";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -34,8 +35,7 @@ export const metadata: Metadata = {
     default: "Free Online Calculators – Finance, Health, Math, Science",
     template: "%s",
   },
-  description:
-    "250+ free online calculators for finance, health, math, and science. Instant, accurate results for mortgage, BMI, scientific, GPA, and more.",
+  description: `${TOTAL_CALCULATORS} free online calculators for finance, health, math, and science. Instant, accurate results for mortgage, BMI, scientific, GPA, and more.`,
   keywords:
     "online calculator, free calculator, financial calculator, math calculator, scientific calculator, health calculator, mortgage calculator, tax calculator, salary calculator, BMI calculator",
   authors: [{ name: "Allcalculator.net" }],
@@ -50,15 +50,13 @@ export const metadata: Metadata = {
     type: "website",
     url: "https://www.allcalculator.net/",
     title: "Allcalculator.net – Free Online Calculators",
-    description:
-      "250+ free calculators for finance, health, math, and science. Fast, accurate, and always free.",
+    description: `${TOTAL_CALCULATORS} free calculators for finance, health, math, and science. Fast, accurate, and always free.`,
     siteName: "allcalculator.net",
   },
   twitter: {
     card: "summary_large_image",
     title: "Allcalculator.net – Free Online Calculators",
-    description:
-      "250+ free calculators for finance, health, math, and science. Fast, accurate, and always free.",
+    description: `${TOTAL_CALCULATORS} free calculators for finance, health, math, and science. Fast, accurate, and always free.`,
   },
 };
 
@@ -102,7 +100,22 @@ export default function RootLayout({
           crossOrigin="anonymous"
         ></script>
       </head>
-      <body className={`${poppins.variable} min-h-screen flex flex-col`}>
+      <body className={`${poppins.variable} relative min-h-screen flex flex-col`}>
+        {/* Global clean ambient canvas & subtle precision dot backdrop */}
+        <div
+          aria-hidden="true"
+          className="fixed inset-0 -z-10 pointer-events-none overflow-hidden app-bg-canvas"
+        >
+          <div className="absolute inset-0 app-bg-grid" />
+          <div
+            className="absolute -top-32 left-1/2 -translate-x-1/2 w-[1100px] h-[420px] rounded-full opacity-50 dark:opacity-35 blur-3xl"
+            style={{
+              background:
+                "radial-gradient(closest-side, rgba(59, 130, 246, 0.12), rgba(99, 102, 241, 0.05), transparent)",
+            }}
+          />
+        </div>
+
         <OrganizationSchema />
         <ThemeProvider>
           <Providers>

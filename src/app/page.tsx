@@ -6,12 +6,12 @@ import { CALCULATORS } from "@/data/calculators";
 import DollarIcon from "@/components/DollarIcon";
 import { FAQSection } from "@/components/seo/FAQSection";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { TOTAL_CALCULATORS } from "@/lib/calculator-count";
 
 export const metadata: Metadata = {
   title:
     "AllCalculator.net: Free Online Calculators – Finance, Health, Math & Science",
-  description:
-    "Over 250+ free online calculators for finance, health, math, science, mortgage, and everyday calculations. Instant, accurate, and completely private results.",
+  description: `${TOTAL_CALCULATORS} free online calculators for finance, health, math, science, mortgage, and everyday calculations. Instant, accurate, and completely private results.`,
   alternates: {
     canonical: "/",
   },
@@ -26,8 +26,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "AllCalculator.net: Free Online Calculators",
-    description:
-      "250+ free calculators for finance, health, math, science, and everyday life.",
+    description: `${TOTAL_CALCULATORS} free calculators for finance, health, math, science, and everyday life.`,
   },
 };
 
@@ -267,36 +266,52 @@ const FEATURED_CALCULATORS = [
 /* ——— Platform Trust Highlights ——— */
 const TRUST_HIGHLIGHTS = [
   {
+    tag: "Accuracy",
     icon: "fa-bullseye",
-    iconBg: "bg-indigo-50 dark:bg-indigo-950/60",
+    iconBg:
+      "bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-100/90 dark:border-indigo-900/60",
     iconColor: "text-indigo-600 dark:text-indigo-400",
+    accentText: "text-indigo-600 dark:text-indigo-400",
     title: "Engineered Precision",
     description:
       "All formulas are built adhering strictly to official financial equations, WHO health guidelines, and mathematical standards.",
+    footnote: "Validated industry formulas",
   },
   {
+    tag: "Privacy",
     icon: "fa-shield-halved",
-    iconBg: "bg-emerald-50 dark:bg-emerald-950/60",
+    iconBg:
+      "bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-100/90 dark:border-emerald-900/60",
     iconColor: "text-emerald-600 dark:text-emerald-400",
+    accentText: "text-emerald-600 dark:text-emerald-400",
     title: "100% Client-Side Privacy",
     description:
       "Computations execute in your browser. Your financial figures, private metrics, and inputs are never stored or sent across servers.",
+    footnote: "Zero data leaves your device",
   },
   {
+    tag: "Speed",
     icon: "fa-bolt",
-    iconBg: "bg-amber-50 dark:bg-amber-950/60",
+    iconBg:
+      "bg-amber-50 dark:bg-amber-950/60 border border-amber-100/90 dark:border-amber-900/60",
     iconColor: "text-amber-600 dark:text-amber-400",
+    accentText: "text-amber-600 dark:text-amber-400",
     title: "Instant Live Results",
     description:
       "Calculations update on every keystroke with zero delay, interactive breakdowns, charts, and clean exportable results.",
+    footnote: "Real-time keystroke engine",
   },
   {
+    tag: "Access",
     icon: "fa-circle-check",
-    iconBg: "bg-cyan-50 dark:bg-cyan-950/60",
+    iconBg:
+      "bg-cyan-50 dark:bg-cyan-950/60 border border-cyan-100/90 dark:border-cyan-900/60",
     iconColor: "text-cyan-600 dark:text-cyan-400",
+    accentText: "text-cyan-600 dark:text-cyan-400",
     title: "Always 100% Free",
     description:
       "No hidden fees, no subscriptions, and no registration walls. Pure utility accessible to students, professionals, and homeowners.",
+    footnote: "Unlimited usage, no sign-up",
   },
 ];
 
@@ -338,101 +353,72 @@ export default function HomePage() {
         {/* ——— HERO SECTION ——— */}
         <section
           aria-labelledby="hero-heading"
-          className="relative flex flex-col lg:flex-row items-center gap-8 sm:gap-10 lg:gap-14 py-6 sm:py-10 lg:py-12 pb-12 sm:pb-16 lg:pb-20 overflow-hidden"
+          className="relative flex flex-col lg:flex-row items-center gap-8 sm:gap-12 lg:gap-16 py-6 sm:py-10 lg:py-14 pb-12 sm:pb-16 lg:pb-20"
         >
-          {/* Subtle Ambient Glows */}
-          <div
-            className="pointer-events-none absolute -top-24 -left-12 w-[340px] h-[340px] sm:w-[460px] sm:h-[460px] rounded-full opacity-[0.08] dark:opacity-[0.04] blur-3xl"
-            style={{
-              background:
-                "radial-gradient(circle, #6366f1 0%, transparent 70%)",
-            }}
-            aria-hidden="true"
-          />
-          <div
-            className="pointer-events-none absolute top-12 -right-12 w-[280px] h-[280px] sm:w-[380px] sm:h-[380px] rounded-full opacity-[0.07] dark:opacity-[0.03] blur-3xl"
-            style={{
-              background:
-                "radial-gradient(circle, #8b5cf6 0%, transparent 70%)",
-            }}
-            aria-hidden="true"
-          />
-
-          {/* Left: text + search + stats */}
-          <div className="relative z-10 flex-1 min-w-0 w-full">
+          {/* Left: text + search + quick pills */}
+          <div className="relative z-20 flex-1 min-w-0 w-full">
             {/* Pill Badge */}
-            <div className="inline-flex items-center gap-2 bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-100/90 dark:border-indigo-900/60 text-indigo-700 dark:text-indigo-300 text-xs font-semibold px-3.5 py-1.5 rounded-full mb-4 sm:mb-5 shadow-xs">
+            <div className="inline-flex items-center gap-2 bg-white/85 dark:bg-slate-900/80 backdrop-blur-sm border border-indigo-200/70 dark:border-indigo-800/60 text-indigo-700 dark:text-indigo-300 text-xs font-semibold px-3.5 py-1.5 rounded-full mb-5 shadow-[0_2px_10px_-3px_rgba(79,70,229,0.16)]">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span>Over 250+ Free Precision Calculators</span>
+              <span>{TOTAL_CALCULATORS} Free Precision Calculators</span>
             </div>
 
             {/* Headline */}
             <h1
               id="hero-heading"
-              className="text-[clamp(2.1rem,5.6vw,3.5rem)] font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.08] mb-4 sm:mb-5"
+              className="text-[clamp(2.2rem,5.4vw,3.6rem)] font-extrabold tracking-[-0.025em] text-slate-900 dark:text-white leading-[1.06] mb-4 sm:mb-5"
             >
-              Calculate{" "}
-              <span className="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 bg-clip-text text-transparent dark:from-indigo-400 dark:via-purple-400 dark:to-pink-400">
-                Anything.
+              Every Calculation. <br className="hidden sm:block" />
+              <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 bg-clip-text text-transparent dark:from-blue-400 dark:via-indigo-400 dark:to-violet-400">
+                One Smarter Place.
               </span>
-              <br className="hidden sm:block" />
-              Instantly. Completely Free.
             </h1>
 
             {/* Subtitle */}
-            <p className="text-[clamp(0.925rem,1.6vw,1.125rem)] text-slate-600 dark:text-slate-300 mb-6 sm:mb-7 max-w-full sm:max-w-[540px] leading-relaxed">
-              Finance, mortgages, health, math, and business — instant, verified
-              formulas engineered for everyday decisions with zero sign-up and
-              total privacy.
+            <p className="text-[clamp(0.95rem,1.5vw,1.125rem)] text-slate-600 dark:text-slate-300/90 mb-6 sm:mb-8 max-w-full sm:max-w-[520px] leading-[1.65]">
+              From finance and business to math, health, and everyday life — get
+              fast, accurate answers with free online calculators designed to
+              make your decisions easier.
             </p>
 
             {/* Search Bar */}
-            <div className="mb-3.5 sm:mb-4 w-full sm:max-w-[560px]">
+            <div className="w-full sm:max-w-[540px]">
               <SearchBar />
             </div>
 
-            {/* Quick Metrics Bar */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6 pt-6 border-t border-slate-200/80 dark:border-slate-800/80 w-full sm:max-w-[580px]">
-              <div>
-                <div className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-                  250+
-                </div>
-                <div className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">
-                  Free Calculators
-                </div>
-              </div>
-              <div>
-                <div className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-                  100%
-                </div>
-                <div className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">
-                  Client Privacy
-                </div>
-              </div>
-              <div>
-                <div className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-                  0 ms
-                </div>
-                <div className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">
-                  Server Latency
-                </div>
-              </div>
-              <div>
-                <div className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-                  14
-                </div>
-                <div className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">
-                  Specialized Domains
-                </div>
-              </div>
+            {/* Quick-jump popular chips */}
+            <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
+              <span className="text-slate-400 dark:text-slate-500 font-medium mr-0.5">
+                Popular:
+              </span>
+              {[
+                { label: "Mortgage", href: "/mortgage/mortgage-calculator" },
+                { label: "BMI", href: "/health/bmi-calculator" },
+                { label: "Loan EMI", href: "/finance/loan-emi-calculator" },
+                {
+                  label: "Compound Interest",
+                  href: "/investing/compound-interest-calculator",
+                },
+              ].map((chip) => (
+                <Link
+                  key={chip.href}
+                  href={chip.href}
+                  className="inline-flex items-center px-3 py-1 rounded-full bg-white/80 dark:bg-slate-900/75 border border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:border-indigo-300/80 dark:hover:border-indigo-700 hover:bg-white dark:hover:bg-slate-900 font-medium transition-all duration-150 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
+                >
+                  {chip.label}
+                </Link>
+              ))}
             </div>
           </div>
 
           {/* Right: calculator widget */}
           <div className="relative z-10 w-full max-w-[430px] sm:max-w-[480px] mx-auto lg:mx-0 lg:w-[46%] lg:min-w-[360px] lg:max-w-[500px] order-first lg:order-last">
-            <div className="relative bg-white/70 dark:bg-slate-900/70 backdrop-blur-sm rounded-2xl sm:rounded-3xl p-1.5 sm:p-2 border border-slate-200/80 dark:border-slate-800 shadow-xl shadow-slate-900/5 dark:shadow-black/40">
-              <Calculator />
-            </div>
+            {/* Soft ambient halo behind calculator */}
+            <div
+              className="pointer-events-none absolute -inset-6 rounded-[2.5rem] bg-gradient-to-tr from-blue-500/[0.08] via-indigo-500/[0.07] to-violet-500/[0.07] dark:from-blue-500/[0.12] dark:via-indigo-500/[0.1] dark:to-violet-500/[0.1] blur-2xl -z-10"
+              aria-hidden="true"
+            />
+            <Calculator />
           </div>
         </section>
 
@@ -441,44 +427,52 @@ export default function HomePage() {
           aria-labelledby="featured-essentials-heading"
           className="mb-14 sm:mb-20 lg:mb-24"
         >
-          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-6 sm:mb-8">
+          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-7 sm:mb-9">
             <div>
-              <div className="inline-flex items-center gap-2 bg-amber-50 dark:bg-amber-950/50 border border-amber-200/70 dark:border-amber-900/50 text-amber-700 dark:text-amber-400 text-xs font-semibold px-3 py-1 rounded-full mb-2.5">
+              <div className="inline-flex items-center gap-2 bg-white/85 dark:bg-slate-900/80 backdrop-blur-sm border border-amber-200/80 dark:border-amber-800/60 text-amber-700 dark:text-amber-400 text-xs font-semibold px-3.5 py-1 rounded-full mb-3 shadow-[0_2px_10px_-3px_rgba(245,158,11,0.16)]">
                 <i className="fas fa-star text-[10px]" aria-hidden="true" />
                 Quick-Launch Essentials
               </div>
               <h2
                 id="featured-essentials-heading"
-                className="text-[clamp(1.4rem,2.8vw,2rem)] font-bold tracking-tight text-slate-900 dark:text-white"
+                className="text-[clamp(1.5rem,3vw,2.1rem)] font-bold tracking-tight text-slate-900 dark:text-white"
               >
                 Most Popular Calculators
               </h2>
             </div>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-md sm:text-right">
-              Handpicked tools used daily by millions for fast, verified
-              calculations.
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-md sm:text-right leading-relaxed">
+              Handpicked tools used daily for fast, verified calculations across
+              finance, health, and math.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 lg:gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
             {FEATURED_CALCULATORS.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className="group relative bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-4 sm:p-5 flex flex-col justify-between shadow-[0_1px_3px_rgba(0,0,0,0.04)] hover:shadow-[0_12px_24px_-6px_rgba(0,0,0,0.08)] dark:hover:shadow-[0_12px_24px_-6px_rgba(0,0,0,0.45)] hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-200 hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                className="group relative bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm rounded-2xl border border-slate-200/90 dark:border-slate-800/90 p-5 flex flex-col justify-between shadow-[0_2px_10px_-4px_rgba(15,23,42,0.05)] hover:shadow-[0_18px_36px_-12px_rgba(15,23,42,0.10),0_4px_12px_-4px_rgba(15,23,42,0.04)] dark:hover:shadow-[0_18px_36px_-12px_rgba(0,0,0,0.55)] hover:border-slate-300/90 dark:hover:border-slate-700 transition-all duration-200 hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
               >
                 <div>
-                  <div className="flex items-center gap-3 mb-3.5">
-                    <i
-                      className={`fas ${item.icon} text-base ${item.color}`}
-                      aria-hidden="true"
-                    />
-                    <h3 className="text-base font-semibold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
-                      {item.label}
-                    </h3>
+                  <div className="flex items-center justify-between gap-2 mb-4">
+                    <div
+                      className={`w-10 h-10 rounded-xl ${item.bg} ring-1 ring-inset ring-black/[0.04] dark:ring-white/[0.06] flex items-center justify-center flex-shrink-0 transition-transform duration-200 group-hover:scale-105`}
+                    >
+                      <i
+                        className={`fas ${item.icon} text-sm ${item.color}`}
+                        aria-hidden="true"
+                      />
+                    </div>
+                    <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/60 px-2.5 py-0.5 rounded-full">
+                      {item.badge}
+                    </span>
                   </div>
 
-                  <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-2">
+                  <h3 className="text-[15px] font-semibold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors mb-1.5">
+                    {item.label}
+                  </h3>
+
+                  <p className="text-xs sm:text-[13px] text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-2">
                     {item.description}
                   </p>
                 </div>
@@ -509,9 +503,9 @@ export default function HomePage() {
           aria-labelledby="categories-heading"
           className="mb-14 sm:mb-20 lg:mb-24"
         >
-          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-8 sm:mb-10">
+          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8 sm:mb-10">
             <div>
-              <div className="inline-flex items-center gap-2 bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-100 dark:border-indigo-900/50 text-indigo-600 dark:text-indigo-400 text-xs font-semibold px-3 py-1 rounded-full mb-3">
+              <div className="inline-flex items-center gap-2 bg-white/85 dark:bg-slate-900/80 backdrop-blur-sm border border-indigo-200/70 dark:border-indigo-800/60 text-indigo-700 dark:text-indigo-300 text-xs font-semibold px-3.5 py-1 rounded-full mb-3 shadow-[0_2px_10px_-3px_rgba(79,70,229,0.14)]">
                 <i className="fas fa-th-large text-[10px]" aria-hidden="true" />
                 Category Directory
               </div>
@@ -521,15 +515,15 @@ export default function HomePage() {
               >
                 Browse by Category
               </h2>
-              <p className="text-sm sm:text-base text-slate-500 dark:text-slate-400 max-w-2xl leading-relaxed">
-                Explore our curated library of {CALCULATORS.length}+ free
+              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-2xl leading-relaxed">
+                Explore our curated library of {CALCULATORS.length}+ core
                 calculators organized across {CATEGORIES.length} specialized
                 domains.
               </p>
             </div>
             <Link
               href="/sitemap"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0000FF] dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors self-start sm:self-end pb-1 group"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/90 dark:bg-slate-900/85 backdrop-blur-sm border border-slate-200/90 dark:border-slate-800 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05)] hover:border-indigo-300 dark:hover:border-indigo-700 hover:bg-white dark:hover:bg-slate-900 text-xs font-semibold text-[#0000FF] dark:text-[#93A8FF] hover:text-[#0000CC] dark:hover:text-[#C7D2FE] transition-all duration-150 self-start sm:self-end group"
             >
               <span>View complete directory</span>
               <i
@@ -545,17 +539,17 @@ export default function HomePage() {
               <article
                 key={cat.id}
                 aria-labelledby={`cat-${cat.id}`}
-                className="group relative bg-white dark:bg-slate-900/90 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-5 flex flex-col justify-between shadow-[0_1px_3px_rgba(0,0,0,0.04)] hover:shadow-[0_12px_28px_-6px_rgba(0,0,0,0.08),0_4px_12px_-4px_rgba(0,0,0,0.03)] dark:hover:shadow-[0_12px_28px_-6px_rgba(0,0,0,0.45)] hover:border-slate-300 dark:hover:border-slate-700 transition-all duration-200 hover:-translate-y-0.5"
+                className="group relative bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm rounded-2xl border border-slate-200/90 dark:border-slate-800/90 p-5 flex flex-col justify-between shadow-[0_2px_10px_-4px_rgba(15,23,42,0.05)] hover:shadow-[0_18px_36px_-12px_rgba(15,23,42,0.10),0_4px_12px_-4px_rgba(15,23,42,0.04)] dark:hover:shadow-[0_18px_36px_-12px_rgba(0,0,0,0.55)] hover:border-slate-300/90 dark:hover:border-slate-700 transition-all duration-200 hover:-translate-y-0.5"
               >
                 <div>
                   {/* Header */}
-                  <header className="flex items-center justify-between mb-4">
+                  <header className="flex items-center justify-between gap-2 pb-3.5 mb-3 border-b border-slate-100 dark:border-slate-800/80">
                     <Link
                       href={cat.href}
                       className="group/title flex items-center gap-3 min-w-0"
                     >
                       <div
-                        className={`w-10 h-10 rounded-xl ${cat.iconBg} flex items-center justify-center flex-shrink-0 transition-transform duration-200 group-hover/title:scale-105`}
+                        className={`w-10 h-10 rounded-xl ${cat.iconBg} ring-1 ring-inset ring-black/[0.04] dark:ring-white/[0.06] flex items-center justify-center flex-shrink-0 transition-transform duration-200 group-hover/title:scale-105`}
                       >
                         {cat.icon === "fa-dollar-sign" ? (
                           <DollarIcon className={`w-4 h-4 ${cat.iconColor}`} />
@@ -569,7 +563,7 @@ export default function HomePage() {
 
                       <h3
                         id={`cat-${cat.id}`}
-                        className="text-[15px] font-semibold text-slate-900 dark:text-slate-100 group-hover/title:text-[#0000FF] dark:group-hover/title:text-blue-400 transition-colors truncate"
+                        className="text-[15px] font-semibold text-slate-900 dark:text-slate-100 group-hover/title:text-[#0000CC] dark:group-hover/title:text-[#C7D2FE] transition-colors truncate"
                       >
                         {cat.label}
                       </h3>
@@ -577,35 +571,33 @@ export default function HomePage() {
                   </header>
 
                   {/* Calculator Links */}
-                  <ul className="space-y-1 mb-4">
+                  <ul className="space-y-0.5 mb-4">
                     {cat.calcs.map((c) => (
                       <li key={c.href}>
                         <Link
                           href={c.href}
                           className="group/link flex items-center justify-between px-2.5 py-2 rounded-xl
     text-[#0000FF] dark:text-[#93A8FF]
-    hover:text-[#0000CC] dark:hover:text-[#B4C2FF]
-    hover:bg-[#F8FAFF] dark:hover:bg-[#172554]
-    transition-all duration-150 text-[14px] font-medium"
+    hover:text-[#0000CC] dark:hover:text-[#C7D2FE]
+    hover:bg-[#F8FAFF] dark:hover:bg-[#172554]/60
+    transition-all duration-150 text-[13.5px] font-medium"
                         >
                           <span className="flex items-center gap-2.5 min-w-0">
                             <i
                               className={`fas ${c.icon} text-xs
         text-[#0000FF] dark:text-[#93A8FF]
-        group-hover/link:text-[#0000CC] dark:group-hover/link:text-[#B4C2FF]
+        group-hover/link:text-[#0000CC] dark:group-hover/link:text-[#C7D2FE]
         transition-colors flex-shrink-0`}
                               aria-hidden="true"
                             />
 
-                            <span className="truncate hover:underline">
-                              {c.name}
-                            </span>
+                            <span className="truncate underline">{c.name}</span>
                           </span>
 
                           <i
                             className="fas fa-chevron-right text-[10px]
       text-[#0000FF] dark:text-[#93A8FF]
-      group-hover/link:text-[#0000CC] dark:group-hover/link:text-[#B4C2FF]
+      group-hover/link:text-[#0000CC] dark:group-hover/link:text-[#C7D2FE]
       group-hover/link:translate-x-0.5
       transition-all duration-150 flex-shrink-0 ml-1.5
       opacity-0 group-hover/link:opacity-100"
@@ -621,11 +613,11 @@ export default function HomePage() {
                 <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80 mt-auto">
                   <Link
                     href={cat.href}
-                    className="group/view inline-flex items-center gap-1.5 text-xs font-semibold text-[#0000FF] dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors"
+                    className="group/view flex items-center justify-between text-xs font-semibold text-[#0000FF] dark:text-[#93A8FF] hover:text-[#0000CC] dark:hover:text-[#C7D2FE] transition-colors"
                   >
                     <span>Explore all {cat.count} calculators</span>
                     <i
-                      className="fas fa-arrow-right text-[10px] text-[#0000FF] dark:text-blue-400 group-hover/view:text-blue-700 dark:group-hover/view:text-blue-300 group-hover/view:translate-x-1 transition-all duration-150"
+                      className="fas fa-arrow-right text-[10px] text-[#0000FF] dark:text-[#93A8FF] group-hover/view:text-[#0000CC] dark:group-hover/view:text-[#C7D2FE] group-hover/view:translate-x-1 transition-all duration-150"
                       aria-hidden="true"
                     />
                   </Link>
@@ -638,48 +630,84 @@ export default function HomePage() {
         {/* ——— WHY ALLCALCULATOR SECTION ——— */}
         <section
           aria-labelledby="trust-heading"
-          className="mb-14 sm:mb-20 lg:mb-24 rounded-3xl bg-slate-50/80 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 p-6 sm:p-10 lg:p-12"
+          className="relative overflow-hidden mb-14 sm:mb-20 lg:mb-24 rounded-3xl bg-white/85 dark:bg-slate-900/80 backdrop-blur-md border border-slate-200/90 dark:border-slate-800/90 shadow-[0_12px_40px_-15px_rgba(15,23,42,0.06)] dark:shadow-[0_16px_40px_-15px_rgba(0,0,0,0.45)] p-6 sm:p-10 lg:p-12"
         >
-          <div className="max-w-2xl mb-8 sm:mb-10">
-            <div className="inline-flex items-center gap-2 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/70 dark:border-emerald-900/50 text-emerald-700 dark:text-emerald-400 text-xs font-semibold px-3 py-1 rounded-full mb-3">
+          {/* Subtle corner ambient wash */}
+          <div
+            className="pointer-events-none -top-24 -right-24 absolute w-80 h-80 rounded-full opacity-[0.07] dark:opacity-[0.08] blur-3xl"
+            style={{
+              background:
+                "radial-gradient(circle, #10b981 0%, #6366f1 55%, transparent 75%)",
+            }}
+            aria-hidden="true"
+          />
+
+          <div className="relative z-10 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5 mb-8 sm:mb-10">
+            <div className="max-w-2xl">
+              <div className="inline-flex items-center gap-2 bg-emerald-50/90 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-900/60 text-emerald-700 dark:text-emerald-400 text-xs font-semibold px-3.5 py-1 rounded-full mb-3">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                Engineered for Quality
+              </div>
+              <h2
+                id="trust-heading"
+                className="text-[clamp(1.5rem,3vw,2.2rem)] font-bold tracking-tight text-slate-900 dark:text-white mb-2"
+              >
+                Why Rely on AllCalculator.net?
+              </h2>
+              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+                Designed from the core to offer immediate answers with
+                mathematical rigor, zero bloat, and total privacy protection.
+              </p>
+            </div>
+
+            <div className="inline-flex flex-wrap items-center gap-2 self-start lg:self-end text-xs font-medium text-slate-600 dark:text-slate-300 bg-[#f6f8fc] dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 rounded-2xl px-4 py-2.5">
               <i
-                className="fas fa-shield-halved text-[10px]"
+                className="fas fa-lock text-emerald-500 text-[11px]"
                 aria-hidden="true"
               />
-              Engineered for Quality
+              <span>Browser-only execution</span>
+              <span className="text-slate-300 dark:text-slate-700">•</span>
+              <span>No tracking</span>
             </div>
-            <h2
-              id="trust-heading"
-              className="text-[clamp(1.5rem,3vw,2.2rem)] font-bold tracking-tight text-slate-900 dark:text-white mb-2"
-            >
-              Why Rely on AllCalculator.net?
-            </h2>
-            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
-              Designed from the core to offer immediate answers with
-              mathematical rigor, zero bloat, and total privacy protection.
-            </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-7">
+          <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 lg:gap-6">
             {TRUST_HIGHLIGHTS.map((item) => (
               <div
                 key={item.title}
-                className="flex flex-col bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/70 dark:border-slate-800/80 shadow-xs"
+                className="group flex flex-col justify-between bg-[#f8fafd]/90 dark:bg-slate-950/60 hover:bg-white dark:hover:bg-slate-900 p-5 sm:p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800/90 hover:border-slate-300 dark:hover:border-slate-700 shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:shadow-[0_14px_28px_-10px_rgba(15,23,42,0.08)] dark:hover:shadow-[0_14px_28px_-10px_rgba(0,0,0,0.45)] transition-all duration-200 hover:-translate-y-0.5"
               >
-                <div
-                  className={`w-11 h-11 rounded-xl ${item.iconBg} flex items-center justify-center flex-shrink-0 mb-4`}
-                >
+                <div>
+                  <div className="flex items-center justify-between mb-4">
+                    <div
+                      className={`w-11 h-11 rounded-xl ${item.iconBg} flex items-center justify-center flex-shrink-0 transition-transform duration-200 group-hover:scale-105`}
+                    >
+                      <i
+                        className={`fas ${item.icon} text-base ${item.iconColor}`}
+                        aria-hidden="true"
+                      />
+                    </div>
+                    <span
+                      className={`text-[11px] font-semibold uppercase tracking-wider ${item.accentText} opacity-80`}
+                    >
+                      {item.tag}
+                    </span>
+                  </div>
+                  <h3 className="text-base font-semibold text-slate-900 dark:text-white mb-2">
+                    {item.title}
+                  </h3>
+                  <p className="text-xs sm:text-[13px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                    {item.description}
+                  </p>
+                </div>
+
+                <div className="mt-5 pt-3.5 border-t border-slate-200/70 dark:border-slate-800/80 flex items-center gap-2 text-[11px] font-medium text-slate-500 dark:text-slate-400">
                   <i
-                    className={`fas ${item.icon} text-lg ${item.iconColor}`}
+                    className={`fas fa-check text-[10px] ${item.iconColor}`}
                     aria-hidden="true"
                   />
+                  <span>{item.footnote}</span>
                 </div>
-                <h3 className="text-base font-semibold text-slate-900 dark:text-white mb-1.5">
-                  {item.title}
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
-                  {item.description}
-                </p>
               </div>
             ))}
           </div>
@@ -720,8 +748,9 @@ export default function HomePage() {
               Ready to Solve Your Next Problem?
             </h2>
             <p className="text-sm sm:text-base text-indigo-100 mb-6 sm:mb-8 leading-relaxed">
-              Explore our full catalog of 250+ calculators across 14 categories,
-              or jump straight to any state-specific tax and salary calculator.
+              Explore our full catalog of {TOTAL_CALCULATORS} calculators across{" "}
+              {CATEGORIES.length} categories, or jump straight to any
+              state-specific tax and salary calculator.
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
