@@ -17,55 +17,64 @@ const RELATED = getRelatedCalculators("unit-converter").slice(0, 8);
 
 export default function Page() {
   return (
-    <div className="w-full mx-auto px-4 sm:px-8 pb-16">
-      <main>
-        <div className="relative max-w-[1400px] mx-auto pt-12 pb-8 mb-6">
-          <div className="pointer-events-none absolute inset-0 -mx-4 sm:-mx-8 overflow-hidden rounded-2xl sm:rounded-3xl">
-            <div className="absolute top-0 left-[10%] sm:left-[20%] w-64 h-64 sm:w-96 sm:h-96 rounded-full bg-indigo-100/60 dark:bg-indigo-900/20 blur-3xl" />
-            <div className="absolute bottom-0 right-[10%] sm:right-[15%] w-56 h-56 sm:w-80 sm:h-80 rounded-full bg-violet-100/50 dark:bg-violet-900/15 blur-3xl" />
-          </div>
-
-          <header className="relative z-10 max-w-4xl">
-            <h1 className="text-[clamp(1.75rem,4vw,2.5rem)] font-bold text-slate-900 dark:text-slate-100 flex items-center gap-3">
-              <i className="fas fa-exchange-alt flex-shrink-0" aria-hidden="true" />
-              Unit Converter
-            </h1>
-
-            <p className="mt-3 text-slate-800 dark:text-slate-100 max-w-3xl">
-              The Unit Converter allows you to quickly convert measurements between different units, including length, weight, volume, area, speed, and more. Simplify everyday calculations with accurate conversions.
-            </p>
-          </header>
+    <div className="w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8 pb-16">
+      <header className="mb-6 sm:mb-8 max-w-4xl">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50/90 dark:bg-indigo-950/60 border border-indigo-200/80 dark:border-indigo-800/70 text-[11px] font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-300 mb-3">
+          <i className="fas fa-sliders text-[10px]" aria-hidden="true" />
+          <span>6 Measurement Categories • Instant Precision</span>
         </div>
 
-        <section>
+        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white flex items-center gap-3">
+          <span className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-indigo-600 text-white shadow-md shadow-indigo-600/20 flex items-center justify-center flex-shrink-0">
+            <i className="fas fa-exchange-alt text-base sm:text-lg" aria-hidden="true" />
+          </span>
+          <span>
+            Unit <span className="text-indigo-600 dark:text-indigo-400">Converter</span>
+          </span>
+        </h1>
+
+        <p className="mt-3 text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-2xl leading-relaxed">
+          Convert measurements instantly across length, weight, temperature, area, volume, and speed. View live results and compare every equivalent unit side by side.
+        </p>
+      </header>
+
+      <main className="space-y-12 sm:space-y-16">
+        <section aria-label="Unit Converter Calculator">
           <UnitConverterPage />
         </section>
 
         <UnitConverterArticle />
 
-        <section>
-          <h3 className="text-base font-semibold text-slate-800 dark:text-slate-100 mb-3">
-            Related Calculators
-          </h3>
+        <section aria-label="Related Calculators" className="pt-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100">
+              Related Calculators
+            </h2>
+            <Link
+              href="/conversion"
+              className="text-xs sm:text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:underline inline-flex items-center gap-1.5"
+            >
+              <span>All conversion tools</span>
+              <i className="fas fa-arrow-right text-[11px]" aria-hidden="true" />
+            </Link>
+          </div>
 
-          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
             {RELATED.map((calc) => (
               <li key={calc.href}>
                 <Link
                   href={calc.href}
-                  className="flex items-center justify-between px-4 py-3 bg-white dark:bg-slate-900 rounded-xl border-[1.5px] border-gray-200 dark:border-gray-700 text-slate-800 dark:text-slate-100 text-sm font-medium hover:border-emerald-400 dark:hover:border-emerald-600 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 hover:shadow-md transition-all duration-150"
+                  className="group flex items-center justify-between px-4 py-3.5 bg-white/95 dark:bg-slate-900/90 rounded-2xl border border-slate-200/90 dark:border-slate-800/90 text-slate-800 dark:text-slate-100 text-sm font-semibold shadow-xs hover:border-indigo-400/80 dark:hover:border-indigo-500/70 hover:text-indigo-600 dark:hover:text-indigo-400 hover:shadow-md transition-all duration-150"
                 >
-                  <span className="flex items-center gap-2.5 min-w-0">
-                    <i
-                      className={`fas ${calc.icon} text-emerald-500 text-xs flex-shrink-0`}
-                      aria-hidden="true"
-                    />
-
+                  <span className="flex items-center gap-3 min-w-0">
+                    <span className="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center flex-shrink-0 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                      <i className={`fas ${calc.icon} text-xs`} aria-hidden="true" />
+                    </span>
                     <span className="truncate">{calc.name}</span>
                   </span>
 
                   <i
-                    className="fas fa-arrow-right text-xs text-slate-300 dark:text-slate-800"
+                    className="fas fa-chevron-right text-[11px] text-slate-400 dark:text-slate-500 group-hover:text-indigo-500 dark:group-hover:text-indigo-400 group-hover:translate-x-0.5 transition-all flex-shrink-0"
                     aria-hidden="true"
                   />
                 </Link>

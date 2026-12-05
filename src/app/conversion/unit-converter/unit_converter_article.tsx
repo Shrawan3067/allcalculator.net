@@ -9,255 +9,53 @@ const inter = Inter({
 export default function UnitConverterArticle() {
   return (
     <article
-      className={`w-full max-w-[75ch] mx-auto px-6 py-16 text-[18px] leading-[1.8] font-sans text-slate-800 dark:text-slate-100 ${inter.variable}`}
+      className={`w-full max-w-4xl mx-auto px-5 py-7 sm:p-10 lg:p-12 rounded-2xl bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200/90 dark:border-slate-800/90 shadow-[0_4px_20px_-6px_rgba(15,23,42,0.06)] dark:shadow-[0_8px_24px_-8px_rgba(0,0,0,0.45)] text-base sm:text-[17px] leading-relaxed font-sans text-slate-700 dark:text-slate-200 ${inter.variable}`}
     >
       <style>{`
         .article-root { font-family: var(--font-inter), sans-serif; }
-        .display-font { font-family: var(--font-inter), sans-serif; }
-        .article-root h2 { font-family: var(--font-inter), sans-serif; }
-        .article-root h3 { font-family: var(--font-inter), sans-serif; }
-        .article-root h4 { font-family: var(--font-inter), sans-serif; }
-
-        .dropcap::first-letter {
+        .article-dropcap::first-letter {
           font-family: var(--font-inter), sans-serif;
-          font-size: 4.5rem;
-          font-weight: 700;
+          font-size: 3.75rem;
+          font-weight: 800;
           float: left;
-          line-height: 0.8;
-          margin-right: 0.12em;
-          margin-top: 0.08em;
-          color: var(--primary-dk);
+          line-height: 0.82;
+          margin-right: 0.14em;
+          margin-top: 0.06em;
+          color: #4f46e5;
         }
-        .dark .dropcap::first-letter { color: var(--primary); }
-
-        .rule-divider {
-          border: none;
-          border-top: 1px solid #cbd5e1;
-          margin: 3rem 0;
+        .dark .article-dropcap::first-letter {
+          color: #818cf8;
         }
-        .dark .rule-divider { border-top-color: #475569; }
-
-        .ornament {
-          display: block;
-          text-align: center;
-          color: #94a3b8;
-          letter-spacing: 0.5em;
-          font-size: 0.75rem;
-          margin: 2.5rem 0;
+        @media (max-width: 639px) {
+          .article-dropcap::first-letter {
+            font-size: 3rem;
+            margin-right: 0.12em;
+          }
         }
-        .dark .ornament { color: #64748b; }
-
-        .formula-block {
-          font-family: 'Courier New', monospace;
-          background: #f8fafc;
-          border-left: 3px solid var(--primary-dk);
-          padding: 1.25rem 1.5rem;
-          margin: 1.5rem 0;
-          font-size: 1rem;
-          color: #1e293b;
-          overflow-x: auto;
-        }
-        .dark .formula-block {
-          background: #1e293b;
-          border-left-color: var(--primary);
-          color: #e2e8f0;
-        }
-        .formula-block pre {
-          margin: 0;
-          font-family: inherit;
-          white-space: pre-wrap;
-        }
-
-        .aside-callout {
-          border-left: 3px solid var(--primary);
-          padding: 1rem 1.25rem;
-          background: #eef2ff;
-          margin: 1.5rem 0;
-          font-size: 0.95rem;
-          font-style: italic;
-          color: var(--primary-dk);
-        }
-        .dark .aside-callout {
-          background: #312e81;
-          color: #a5b4fc;
-        }
-
-        .state-card {
-          border: 1px solid #e2e8f0;
-          border-top: 3px solid var(--primary-dk);
-          padding: 1.5rem;
-          margin: 1.5rem 0;
-          background: #f8fafc;
-        }
-        .dark .state-card {
-          border-color: #475569;
-          border-top-color: var(--primary);
-          background: #1e293b;
-        }
-        .state-card h3 {
-          font-size: 1.05rem !important;
-          margin-bottom: 0.75rem !important;
-          color: var(--primary-dk) !important;
-          letter-spacing: 0.02em;
-        }
-        .dark .state-card h3 { color: #a5b4fc !important; }
-
-        .styled-table {
-          width: 100%;
-          border-collapse: collapse;
-          font-size: 0.9rem;
-          margin: 1rem 0;
-        }
-        .styled-table th {
-          text-align: left;
-          font-family: var(--font-inter), sans-serif;
-          font-weight: 600;
-          font-size: 0.82rem;
-          text-transform: uppercase;
-          letter-spacing: 0.06em;
-          padding: 0.5rem 0.75rem;
-          border-bottom: 2px solid #cbd5e1;
-          color: #475569;
-        }
-        .dark .styled-table th {
-          border-bottom-color: #475569;
-          color: #cbd5e1;
-        }
-        .styled-table td {
-          padding: 0.5rem 0.75rem;
-          border-bottom: 1px solid #e2e8f0;
-          color: #1e293b;
-        }
-        .dark .styled-table td {
-          border-bottom-color: #334155;
-          color: #e2e8f0;
-        }
-        .styled-table tr:last-child td {
-          border-bottom: none;
-          font-weight: 600;
-          color: var(--primary-dk);
-          background: #e0e7ff;
-        }
-        .dark .styled-table tr:last-child td {
-          color: #a5b4fc;
-          background: #312e81;
-        }
-
-        .styled-table-plain tr:last-child td {
-          font-weight: inherit;
-          color: inherit;
-          background: none;
-          border-bottom: 1px solid #e2e8f0;
-        }
-        .dark .styled-table-plain tr:last-child td {
-          border-bottom-color: #334155;
-        }
-        .styled-table-plain th { background: #f1f5f9; }
-        .dark .styled-table-plain th { background: #334155; }
-
-        .pull-quote {
-          border-top: 1px solid #cbd5e1;
-          border-bottom: 1px solid #cbd5e1;
-          padding: 1.5rem 2rem;
-          margin: 2.5rem 0;
-          font-family: var(--font-inter), sans-serif;
-          font-size: 1.4rem;
-          font-style: italic;
-          line-height: 1.5;
-          color: #334155;
-          text-align: center;
-        }
-        .dark .pull-quote {
-          border-color: #475569;
-          color: #cbd5e1;
-        }
-
-        .numbered-section {
-          display: flex;
-          gap: 1rem;
-          margin-bottom: 1.5rem;
-          align-items: flex-start;
-        }
-        .numbered-section .num {
-          font-family: var(--font-inter), sans-serif;
-          font-size: 1.75rem;
-          font-weight: 700;
-          color: #cbd5e1;
-          line-height: 1;
-          min-width: 2rem;
-          padding-top: 0.1rem;
-        }
-        .dark .numbered-section .num { color: #475569; }
-
-        .tip-list li {
-          padding: 0.6rem 0;
-          border-bottom: 1px solid #f1f5f9;
-          padding-left: 1.25rem;
-          position: relative;
-        }
-        .dark .tip-list li { border-bottom-color: #334155; }
-        .tip-list li::before {
-          content: '→';
-          position: absolute;
-          left: 0;
-          color: var(--primary);
-          font-style: normal;
-        }
-        .dark .tip-list li::before { color: #818cf8; }
-
-        .faq-item {
-          border-top: 1px solid #e2e8f0;
-          padding: 1.25rem 0;
-        }
-        .dark .faq-item { border-top-color: #334155; }
-        .faq-item h3 {
-          font-size: 1rem !important;
-          margin-bottom: 0.5rem !important;
-          color: #1e293b !important;
-        }
-        .dark .faq-item h3 { color: #e2e8f0 !important; }
-
-        .meta-tag {
-          display: inline-block;
-          font-size: 0.72rem;
-          font-family: sans-serif;
-          font-weight: 600;
-          letter-spacing: 0.12em;
-          text-transform: uppercase;
-          color: var(--primary-dk);
-          background: #e0e7ff;
-          padding: 0.25rem 0.6rem;
-          border-radius: 2px;
-        }
-        .dark .meta-tag {
-          color: #a5b4fc;
-          background: #312e81;
-        }
-
-        strong { font-weight: 600; }
-        em { font-style: italic; }
       `}</style>
 
       <div className="article-root">
-        <header className="mb-12 text-center">
-          <span className="meta-tag">Conversion · Units & Measurement</span>
-          <h2 className="display-font text-4xl md:text-5xl font-bold leading-tight mt-4 mb-5 text-slate-900 dark:text-slate-100">
+        <header className="mb-8 sm:mb-10 pb-8 border-b border-slate-200/80 dark:border-slate-800 text-center">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200/80 dark:border-indigo-800/70 text-[11px] font-semibold uppercase tracking-widest text-indigo-600 dark:text-indigo-300">
+            Conversion • Units &amp; Measurement
+          </span>
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold leading-tight tracking-tight mt-4 mb-3 text-slate-900 dark:text-slate-100">
             Unit Converter: Convert Between Different Units
           </h2>
-          <p className="text-slate-500 dark:text-slate-400 text-sm font-sans tracking-wide uppercase">
+          <p className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm font-medium tracking-wide uppercase max-w-2xl mx-auto">
             A comprehensive guide to unit conversion for length, weight, volume, and more
           </p>
-          <div className="mt-8 w-16 border-t-2 border-indigo-600 mx-auto"></div>
+          <div className="mt-6 w-16 border-t-2 border-indigo-600 dark:border-indigo-400 mx-auto" />
         </header>
 
-        <section className="mb-8 text-lg leading-relaxed text-slate-800 dark:text-slate-100">
-          <p className="dropcap mb-5">
+        <section className="mb-8 sm:mb-10 space-y-5 text-slate-700 dark:text-slate-200">
+          <p className="article-dropcap">
             Unit conversion is fundamental to science, engineering, cooking, construction,
             and countless everyday activities. Different countries and industries use
             different measurement systems, making the ability to convert between units
             essential for accurate communication and calculation.
           </p>
-          <p className="mb-5">
+          <p>
             A Unit Converter provides instant conversions between various units of
             measurement including length, weight, volume, area, speed, and more. This
             tool is invaluable for students, engineers, cooks, travelers, and anyone
@@ -270,61 +68,92 @@ export default function UnitConverterArticle() {
           </p>
         </section>
 
-        <hr className="rule-divider" />
+        <hr className="border-slate-200/80 dark:border-slate-800 my-8 sm:my-10" />
 
-        <section className="mb-10">
-          <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-100 mb-4 leading-snug">
+        <section className="mb-8 sm:mb-10">
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 mb-4 leading-snug">
             Common Unit Conversions
           </h2>
-          <div className="formula-block">
-            <pre>{`Length:
-1 inch = 2.54 centimeters
-1 foot = 0.3048 meters
-1 mile = 1.609 kilometers
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60 p-4 border-l-4 border-l-indigo-600 dark:border-l-indigo-400">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-2.5">
+                Length
+              </h3>
+              <ul className="space-y-1.5 font-mono text-xs sm:text-sm text-slate-700 dark:text-slate-200 tabular-nums">
+                <li>1 inch = 2.54 centimeters</li>
+                <li>1 foot = 0.3048 meters</li>
+                <li>1 mile = 1.609 kilometers</li>
+              </ul>
+            </div>
 
-Weight:
-1 ounce = 28.35 grams
-1 pound = 0.4536 kilograms
-1 kilogram = 2.205 pounds
+            <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60 p-4 border-l-4 border-l-indigo-600 dark:border-l-indigo-400">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-2.5">
+                Weight
+              </h3>
+              <ul className="space-y-1.5 font-mono text-xs sm:text-sm text-slate-700 dark:text-slate-200 tabular-nums">
+                <li>1 ounce = 28.35 grams</li>
+                <li>1 pound = 0.4536 kilograms</li>
+                <li>1 kilogram = 2.205 pounds</li>
+              </ul>
+            </div>
 
-Volume:
-1 gallon (US) = 3.785 liters
-1 quart = 0.946 liters
-1 cup = 236.6 milliliters`}</pre>
+            <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60 p-4 border-l-4 border-l-indigo-600 dark:border-l-indigo-400">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-2.5">
+                Volume
+              </h3>
+              <ul className="space-y-1.5 font-mono text-xs sm:text-sm text-slate-700 dark:text-slate-200 tabular-nums">
+                <li>1 gallon (US) = 3.785 liters</li>
+                <li>1 quart = 0.946 liters</li>
+                <li>1 cup = 236.6 milliliters</li>
+              </ul>
+            </div>
           </div>
         </section>
 
-        <hr className="rule-divider" />
+        <hr className="border-slate-200/80 dark:border-slate-800 my-8 sm:my-10" />
 
-        <section className="mb-10">
-          <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-100 mb-4 leading-snug">
+        <section className="mb-8 sm:mb-10">
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 mb-4 leading-snug">
             Metric vs. Imperial Systems
           </h2>
-          <ul className="space-y-3 text-slate-800 dark:text-slate-100 text-base">
-            <li>
-              <strong>Metric System:</strong> Based on powers of 10, making calculations
-              simpler. Used by most countries worldwide. Units include meters, grams,
-              and liters.
-            </li>
-            <li>
-              <strong>Imperial System:</strong> Based on historical measurements with
-              complex conversion factors. Primarily used in the United States. Units
-              include feet, pounds, and gallons.
-            </li>
-            <li>
-              <strong>Conversion:</strong> Converting between systems requires specific
-              conversion factors. Our calculator handles these automatically for accuracy.
-            </li>
-          </ul>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 p-4 sm:p-5">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 mb-1.5">
+                Metric System
+              </h3>
+              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Based on powers of 10, making calculations simpler. Used by most countries
+                worldwide. Units include meters, grams, and liters.
+              </p>
+            </div>
+            <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 p-4 sm:p-5">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 mb-1.5">
+                Imperial System
+              </h3>
+              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Based on historical measurements with complex conversion factors. Primarily
+                used in the United States. Units include feet, pounds, and gallons.
+              </p>
+            </div>
+            <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 p-4 sm:p-5">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 mb-1.5">
+                Conversion
+              </h3>
+              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Converting between systems requires specific conversion factors. Our
+                calculator handles these automatically for accuracy.
+              </p>
+            </div>
+          </div>
         </section>
 
-        <hr className="rule-divider" />
+        <hr className="border-slate-200/80 dark:border-slate-800 my-8 sm:my-10" />
 
-        <section className="mb-10">
-          <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-100 mb-6 leading-snug">
+        <section className="mb-8 sm:mb-10">
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 mb-5 leading-snug">
             Frequently Asked Questions
           </h2>
-          <div className="space-y-2">
+          <div className="divide-y divide-slate-200/80 dark:divide-slate-800 border-y border-slate-200/80 dark:border-slate-800">
             {[
               {
                 q: "Why do different countries use different systems?",
@@ -343,9 +172,11 @@ Volume:
                 a: "No, there are differences. For example, US and UK gallons are different sizes. Always verify which system you're working with for accurate conversions.",
               },
             ].map((faq, i) => (
-              <div key={i} className="faq-item">
-                <h3>{faq.q}</h3>
-                <p className="text-slate-700 dark:text-slate-300 text-sm leading-relaxed">
+              <div key={i} className="py-4 sm:py-5">
+                <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 mb-1.5">
+                  {faq.q}
+                </h3>
+                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                   {faq.a}
                 </p>
               </div>
@@ -353,13 +184,11 @@ Volume:
           </div>
         </section>
 
-        <hr className="rule-divider" />
-
-        <section className="mb-10">
-          <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-100 mb-4 leading-snug">
+        <section className="rounded-xl bg-indigo-50/70 dark:bg-indigo-950/35 border border-indigo-200/70 dark:border-indigo-900/60 p-5 sm:p-6">
+          <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100 mb-2 leading-snug">
             Conclusion
           </h2>
-          <p className="text-lg leading-relaxed text-slate-800 dark:text-slate-100">
+          <p className="text-sm sm:text-base leading-relaxed text-slate-700 dark:text-slate-200">
             Use the Unit Converter for quick, accurate conversions between different
             measurement systems. Understanding unit conversions is essential for
             science, engineering, cooking, and everyday life.
