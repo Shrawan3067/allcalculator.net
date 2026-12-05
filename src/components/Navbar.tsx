@@ -327,7 +327,7 @@ export default function Navbar() {
               onClick={toggleTheme}
               aria-label={themeToggleLabel}
               title={themeToggleLabel}
-              className="w-9 h-9 rounded-xl flex items-center justify-center border border-slate-200/90 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-amber-300 hover:border-indigo-200 dark:hover:border-slate-700 hover:bg-indigo-50/80 dark:hover:bg-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-all duration-150 flex-shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+              className="w-9 h-9 rounded-full flex items-center justify-center border border-slate-200/90 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-amber-300 hover:border-indigo-200 dark:hover:border-slate-700 hover:bg-indigo-50/80 dark:hover:bg-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-all duration-150 flex-shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
             >
               <svg
                 className="w-4 h-4 dark:hidden"

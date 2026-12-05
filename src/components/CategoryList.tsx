@@ -18,9 +18,9 @@ function CalculatorGrid({ calculators }: { calculators: Calculator[] }) {
     rounded-xl border border-[#E2E8F0] dark:border-[#1E293B]
     text-[#0000FF] dark:text-[#93A8FF]
     text-sm font-medium
-    hover:border-[#CBD5E1] dark:hover:border-[#334155]
-    hover:text-[#0000CC] dark:hover:text-[#B4C2FF]
-    hover:bg-[#F8FAFF] dark:hover:bg-[#172554]
+    hover:border-blue-200 dark:hover:border-indigo-700/70
+    hover:text-[#0000CC] dark:hover:text-[#C7D2FE]
+    hover:bg-[#F8FAFF] dark:hover:bg-[#172554]/60
     shadow-[0_1px_2px_rgba(0,0,0,0.03)]
     hover:shadow-sm hover:-translate-y-0.5
     focus:outline-none focus-visible:ring-2
@@ -32,24 +32,24 @@ function CalculatorGrid({ calculators }: { calculators: Calculator[] }) {
                 className="w-8 h-8 rounded-lg
         bg-[#F1F5F9] dark:bg-[#1E293B]
         flex items-center justify-center flex-shrink-0
-        group-hover:bg-[#DBEAFE] dark:group-hover:bg-[#1E3A8A]
+        group-hover:bg-[#DBEAFE] dark:group-hover:bg-[#1E3A8A]/70
         transition-colors"
               >
                 <i
                   className={`fas ${calc.icon} text-[#0000FF] dark:text-[#93A8FF]
-          group-hover:text-[#0000CC] dark:group-hover:text-[#B4C2FF]
+          group-hover:text-[#0000CC] dark:group-hover:text-[#C7D2FE]
           text-xs transition-colors`}
                   aria-hidden="true"
                 />
               </span>
 
-              <span className="truncate hover:underline">{calc.name}</span>
+              <span className="truncate underline">{calc.name}</span>
             </span>
 
             <i
               className="fas fa-arrow-right text-xs
       text-[#0000FF] dark:text-[#93A8FF]
-      group-hover:text-[#0000CC] dark:group-hover:text-[#B4C2FF]
+      group-hover:text-[#0000CC] dark:group-hover:text-[#C7D2FE]
       group-hover:translate-x-0.5
       transition-all duration-150 flex-shrink-0 ml-2"
               aria-hidden="true"

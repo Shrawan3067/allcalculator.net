@@ -107,12 +107,12 @@ export default function FinanceCalculatorPage() {
                       href={link.href}
                       className="group flex items-center justify-between px-3.5 py-2.5
     bg-[#F8FAFC] dark:bg-[#0F172A]/70
-    hover:bg-[#F8FAFF] dark:hover:bg-[#172554]
+    hover:bg-[#F8FAFF] dark:hover:bg-[#172554]/60
     rounded-xl
     border border-[#E2E8F0] dark:border-[#1E293B]/60
-    hover:border-[#CBD5E1] dark:hover:border-[#334155]
+    hover:border-blue-200 dark:hover:border-indigo-700/70
     text-[#0000FF] dark:text-[#93A8FF]
-    hover:text-[#0000CC] dark:hover:text-[#B4C2FF]
+    hover:text-[#0000CC] dark:hover:text-[#C7D2FE]
     text-xs sm:text-sm font-medium
     transition-all duration-150"
                     >
@@ -120,12 +120,12 @@ export default function FinanceCalculatorPage() {
                         <i
                           className={`fas ${link.icon}
         text-[#0000FF] dark:text-[#93A8FF]
-        group-hover:text-[#0000CC] dark:group-hover:text-[#B4C2FF]
+        group-hover:text-[#0000CC] dark:group-hover:text-[#C7D2FE]
         text-xs flex-shrink-0 transition-colors`}
                           aria-hidden="true"
                         />
 
-                        <span className="truncate hover:underline">
+                        <span className="truncate underline">
                           {link.label}
                         </span>
                       </span>
@@ -133,7 +133,7 @@ export default function FinanceCalculatorPage() {
                       <i
                         className="fas fa-arrow-right text-xs
       text-[#0000FF] dark:text-[#93A8FF]
-      group-hover:text-[#0000CC] dark:group-hover:text-[#B4C2FF]
+      group-hover:text-[#0000CC] dark:group-hover:text-[#C7D2FE]
       group-hover:translate-x-0.5
       transition-all duration-150 flex-shrink-0 ml-2"
                         aria-hidden="true"
