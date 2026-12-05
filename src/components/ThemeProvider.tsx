@@ -23,39 +23,10 @@ const ThemeContext = createContext<ThemeContextValue>({
 });
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  // Check if dark class is already set by anti-FOUC script
-  const [theme, setTheme] = useState<Theme>(() => {
-    if (typeof window !== "undefined") {
-      return document.documentElement.classList.contains("dark")
-        ? "dark"
-        : "light";
-    }
-    return "light";
-  });
+  // Always initialize to "light" so SSR and initial client hydration match.
+  // Pre-paint theme class is already handled by the anti-FOUC script in layout.tsx.
+  const [theme, setTheme] = useState<Theme>("light");
   const hasInitialized = useRef(false);
-
-  // Load theme from localStorage only after mount
-  useEffect(() => {
-    if (typeof window !== "undefined" && !hasInitialized.current) {
-      hasInitialized.current = true;
-      const saved = localStorage.getItem("theme") as Theme | null;
-      const preferred = window.matchMedia("(prefers-color-scheme: dark)")
-        .matches
-        ? "dark"
-        : "light";
-      const initialTheme = saved ?? preferred;
-
-      setTheme(initialTheme);
-
-      // Apply theme to DOM
-      const root = document.documentElement;
-      if (initialTheme === "dark") {
-        root.classList.add("dark");
-      } else {
-        root.classList.remove("dark");
-      }
-    }
-  }, []);
 
   const applyTheme = useCallback((t: Theme) => {
     const root = document.documentElement;
@@ -66,9 +37,26 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  // Load saved/preferred theme after mount
   useEffect(() => {
-    // Apply theme to DOM when theme changes
-    applyTheme(theme);
+    if (!hasInitialized.current) {
+      hasInitialized.current = true;
+      const saved = localStorage.getItem("theme") as Theme | null;
+      const preferred = window.matchMedia("(prefers-color-scheme: dark)")
+        .matches
+        ? "dark"
+        : "light";
+      const initialTheme = saved ?? preferred;
+
+      setTheme(initialTheme);
+      applyTheme(initialTheme);
+    }
+  }, [applyTheme]);
+
+  useEffect(() => {
+    if (hasInitialized.current) {
+      applyTheme(theme);
+    }
   }, [theme, applyTheme]);
 
   const toggleTheme = useCallback(() => {

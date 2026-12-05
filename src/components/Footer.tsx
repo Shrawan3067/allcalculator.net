@@ -194,7 +194,7 @@ export default function Footer() {
       </div>
 
       {/* Bottom Bar */}
-      <div className="bg-[#f6f8fc]/90 dark:bg-[#060911] border-t border-slate-200/80 dark:border-slate-800/80">
+      <div className="bg-[#f4f7fb]/90 dark:bg-[#050811] border-t border-slate-200/80 dark:border-slate-800/80">
         <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row items-center justify-between gap-6">
           {/* Copyright */}
           <div className="text-sm text-slate-500 dark:text-slate-400">

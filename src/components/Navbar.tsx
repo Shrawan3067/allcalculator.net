@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Logo from "./Logo";
@@ -14,76 +14,125 @@ import { useSession, signOut } from "next-auth/react";
 const NAV_LINKS = [{ label: "Home", href: "/" }];
 
 const SUB_CATEGORIES = [
-  { label: "Finance", href: "/finance", icon: "fa-dollar-sign" },
-  { label: "Mortgage", href: "/mortgage", icon: "fa-home" },
-  { label: "Tax", href: "/tax", icon: "fa-file-invoice-dollar" },
-  { label: "Salary", href: "/salary", icon: "fa-money-bill-wave" },
-  { label: "Investing", href: "/investing", icon: "fa-chart-pie" },
-  { label: "Business", href: "/business", icon: "fa-briefcase" },
+  {
+    label: "Finance",
+    href: "/finance",
+    icon: "fa-dollar-sign",
+    chipClass:
+      "bg-[#f0fdf4] text-[#16a34a] dark:bg-[rgba(22,163,74,0.12)] dark:text-[#4ade80]",
+  },
+  {
+    label: "Mortgage",
+    href: "/mortgage",
+    icon: "fa-home",
+    chipClass:
+      "bg-[#f0f9ff] text-[#0284c7] dark:bg-[rgba(2,132,199,0.12)] dark:text-[#38bdf8]",
+  },
+  {
+    label: "Tax",
+    href: "/tax",
+    icon: "fa-file-invoice-dollar",
+    chipClass:
+      "bg-[#fefce8] text-[#ca8a04] dark:bg-[rgba(202,138,4,0.12)] dark:text-[#fbbf24]",
+  },
+  {
+    label: "Salary",
+    href: "/salary",
+    icon: "fa-money-bill-wave",
+    chipClass:
+      "bg-[#f0fdf4] text-[#15803d] dark:bg-[rgba(21,128,61,0.12)] dark:text-[#86efac]",
+  },
+  {
+    label: "Investing",
+    href: "/investing",
+    icon: "fa-chart-pie",
+    chipClass:
+      "bg-[#fffbeb] text-[#d97706] dark:bg-[rgba(217,119,6,0.12)] dark:text-[#fcd34d]",
+  },
+  {
+    label: "Business",
+    href: "/business",
+    icon: "fa-briefcase",
+    chipClass:
+      "bg-[#f0f9ff] text-[#075985] dark:bg-[rgba(7,89,133,0.12)] dark:text-[#7dd3fc]",
+  },
   {
     label: "Health",
     href: "/health",
     icon: "fa-heartbeat",
+    chipClass:
+      "bg-[#fff1f2] text-[#e11d48] dark:bg-[rgba(225,29,72,0.12)] dark:text-[#fb7185]",
   },
   {
     label: "Education",
     href: "/education",
     icon: "fa-graduation-cap",
+    chipClass:
+      "bg-[#faf5ff] text-[#7c3aed] dark:bg-[rgba(124,58,237,0.12)] dark:text-[#c084fc]",
   },
-  { label: "Math", href: "/math", icon: "fa-calculator" },
+  {
+    label: "Math",
+    href: "/math",
+    icon: "fa-calculator",
+    chipClass:
+      "bg-[#fffbeb] text-[#b45309] dark:bg-[rgba(180,83,9,0.12)] dark:text-[#fbbf24]",
+  },
   {
     label: "Technology",
     href: "/technology",
     icon: "fa-microchip",
+    chipClass:
+      "bg-[#f0f9ff] text-[#0369a1] dark:bg-[rgba(3,105,161,0.12)] dark:text-[#38bdf8]",
   },
-  { label: "Conversion", href: "/conversion", icon: "fa-exchange-alt" },
-  { label: "Lifestyle", href: "/lifestyle", icon: "fa-spa" },
-  { label: "Science", href: "/science", icon: "fa-flask" },
-  { label: "Other", href: "/other", icon: "fa-ellipsis-h" },
+  {
+    label: "Conversion",
+    href: "/conversion",
+    icon: "fa-exchange-alt",
+    chipClass:
+      "bg-[#f5f3ff] text-[#6d28d9] dark:bg-[rgba(109,40,217,0.12)] dark:text-[#a78bfa]",
+  },
+  {
+    label: "Lifestyle",
+    href: "/lifestyle",
+    icon: "fa-spa",
+    chipClass:
+      "bg-[#fdf4ff] text-[#a21caf] dark:bg-[rgba(162,28,175,0.12)] dark:text-[#e879f9]",
+  },
+  {
+    label: "Science",
+    href: "/science",
+    icon: "fa-flask",
+    chipClass:
+      "bg-[#f0fdf4] text-[#059669] dark:bg-[rgba(5,150,105,0.12)] dark:text-[#34d399]",
+  },
+  {
+    label: "Other",
+    href: "/other",
+    icon: "fa-ellipsis-h",
+    chipClass:
+      "bg-[#f8fafc] text-[#475569] dark:bg-[rgba(71,85,105,0.12)] dark:text-[#94a3b8]",
+  },
 ];
 
-// Accent colors per category for the sidebar
-const CATEGORY_ACCENTS: Record<string, { bg: string; icon: string }> = {
-  Finance: { bg: "#f0fdf4", icon: "#16a34a" },
-  Mortgage: { bg: "#f0f9ff", icon: "#0284c7" },
-  Tax: { bg: "#fefce8", icon: "#ca8a04" },
-  Salary: { bg: "#f0fdf4", icon: "#15803d" },
-  Investing: { bg: "#fffbeb", icon: "#d97706" },
-  Business: { bg: "#f0f9ff", icon: "#075985" },
-  Health: { bg: "#fff1f2", icon: "#e11d48" },
-  Education: { bg: "#faf5ff", icon: "#7c3aed" },
-  Math: { bg: "#fffbeb", icon: "#b45309" },
-  Technology: { bg: "#f0f9ff", icon: "#0369a1" },
-  Conversion: { bg: "#f5f3ff", icon: "#6d28d9" },
-  Lifestyle: { bg: "#fdf4ff", icon: "#a21caf" },
-  Science: { bg: "#f0fdf4", icon: "#059669" },
-  Other: { bg: "#f8fafc", icon: "#475569" },
-};
-
-const CATEGORY_ACCENTS_DARK: Record<string, { bg: string; icon: string }> = {
-  Finance: { bg: "rgba(22,163,74,0.12)", icon: "#4ade80" },
-  Mortgage: { bg: "rgba(2,132,199,0.12)", icon: "#38bdf8" },
-  Tax: { bg: "rgba(202,138,4,0.12)", icon: "#fbbf24" },
-  Salary: { bg: "rgba(21,128,61,0.12)", icon: "#86efac" },
-  Investing: { bg: "rgba(217,119,6,0.12)", icon: "#fcd34d" },
-  Business: { bg: "rgba(7,89,133,0.12)", icon: "#7dd3fc" },
-  Health: { bg: "rgba(225,29,72,0.12)", icon: "#fb7185" },
-  Education: { bg: "rgba(124,58,237,0.12)", icon: "#c084fc" },
-  Math: { bg: "rgba(180,83,9,0.12)", icon: "#fbbf24" },
-  Technology: { bg: "rgba(3,105,161,0.12)", icon: "#38bdf8" },
-  Conversion: { bg: "rgba(109,40,217,0.12)", icon: "#a78bfa" },
-  Lifestyle: { bg: "rgba(162,28,175,0.12)", icon: "#e879f9" },
-  Science: { bg: "rgba(5,150,105,0.12)", icon: "#34d399" },
-  Other: { bg: "rgba(71,85,105,0.12)", icon: "#94a3b8" },
-};
+const emptySubscribe = () => () => {};
 
 export default function Navbar() {
   const pathname = usePathname();
   const { theme, toggleTheme } = useTheme();
   const { data: session, status } = useSession();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const isClient = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
   const sidebarRef = useRef<HTMLDivElement>(null);
   const isDark = theme === "dark";
+  const themeToggleLabel = isClient
+    ? isDark
+      ? "Switch to light mode"
+      : "Switch to dark mode"
+    : "Toggle color theme";
   const previousPathname = useRef(pathname);
 
   // Close sidebar on route change
@@ -274,16 +323,44 @@ export default function Navbar() {
 
             {/* Theme toggle */}
             <button
+              type="button"
               onClick={toggleTheme}
-              aria-label={
-                isDark ? "Switch to light mode" : "Switch to dark mode"
-              }
-              className="w-9 h-9 rounded-lg flex items-center justify-center border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:border-indigo-300 dark:hover:border-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 transition-all duration-150 flex-shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+              aria-label={themeToggleLabel}
+              title={themeToggleLabel}
+              className="w-9 h-9 rounded-xl flex items-center justify-center border border-slate-200/90 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-amber-300 hover:border-indigo-200 dark:hover:border-slate-700 hover:bg-indigo-50/80 dark:hover:bg-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-all duration-150 flex-shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
             >
-              <i
-                className={`fas ${isDark ? "fa-sun" : "fa-moon"} text-sm`}
+              <svg
+                className="w-4 h-4 dark:hidden"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
                 aria-hidden="true"
-              />
+              >
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              </svg>
+              <svg
+                className="w-4 h-4 hidden dark:block text-amber-400"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2" />
+                <path d="M12 20v2" />
+                <path d="m4.93 4.93 1.41 1.41" />
+                <path d="m17.66 17.66 1.41 1.41" />
+                <path d="M2 12h2" />
+                <path d="M20 12h2" />
+                <path d="m6.34 17.66-1.41 1.41" />
+                <path d="m19.07 4.93-1.41 1.41" />
+              </svg>
             </button>
 
             {/* Hamburger — mobile/tablet only (lg:hidden) */}
@@ -465,16 +542,6 @@ export default function Navbar() {
               normalizedPath === cat.href ||
               normalizedPath.startsWith(`${cat.href}/`);
 
-            const lightAccent = CATEGORY_ACCENTS[cat.label] ?? {
-              bg: "#f8fafc",
-              icon: "#64748b",
-            };
-            const darkAccent = CATEGORY_ACCENTS_DARK[cat.label] ?? {
-              bg: "rgba(100,116,139,0.1)",
-              icon: "#94a3b8",
-            };
-            const accent = isDark ? darkAccent : lightAccent;
-
             return (
               <Link
                 key={cat.label}
@@ -502,10 +569,7 @@ export default function Navbar() {
                 }}
               >
                 {/* Icon chip */}
-                <div
-                  className="nb-cat-icon"
-                  style={{ background: accent.bg, color: accent.icon }}
-                >
+                <div className={`nb-cat-icon ${cat.chipClass}`}>
                   {cat.icon === "fa-dollar-sign" ? (
                     <DollarIcon className="w-5 h-5" />
                   ) : (
@@ -561,8 +625,9 @@ export default function Navbar() {
             allcalculator.net
           </span>
           <button
+            type="button"
             onClick={toggleTheme}
-            aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+            aria-label={themeToggleLabel}
             style={{
               display: "flex",
               alignItems: "center",
@@ -578,14 +643,40 @@ export default function Navbar() {
             }}
             className="focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
           >
-            <i
-              className={`fas ${isDark ? "fa-sun" : "fa-moon"} text-xs`}
+            <svg
+              className="w-3.5 h-3.5 dark:hidden"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
               aria-hidden="true"
-              suppressHydrationWarning
-            />
-            <span suppressHydrationWarning>
-              {isDark ? "Light" : "Dark"} mode
-            </span>
+            >
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+            <svg
+              className="w-3.5 h-3.5 hidden dark:block text-amber-400"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2" />
+              <path d="M12 20v2" />
+              <path d="m4.93 4.93 1.41 1.41" />
+              <path d="m17.66 17.66 1.41 1.41" />
+              <path d="M2 12h2" />
+              <path d="M20 12h2" />
+              <path d="m6.34 17.66-1.41 1.41" />
+              <path d="m19.07 4.93-1.41 1.41" />
+            </svg>
+            <span className="dark:hidden">Dark mode</span>
+            <span className="hidden dark:inline">Light mode</span>
           </button>
         </div>
       </div>

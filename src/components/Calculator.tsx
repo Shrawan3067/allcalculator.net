@@ -132,9 +132,12 @@ function tokenise(raw: string): Token[] {
 //   base   = UNARY  | primary
 //   primary = NUMBER | CONST | FN '(' expr ')' | '(' expr ')' | implicit-mul
 
-class Parser {
+class FullParser {
   private pos = 0;
-  constructor(private toks: Token[]) {}
+  constructor(
+    private toks: Token[],
+    private rad: boolean,
+  ) {}
 
   private peek(): Token | null {
     return this.toks[this.pos] ?? null;
@@ -244,7 +247,7 @@ class Parser {
       this.expect("LPAREN");
       const arg = this.expr();
       this.expect("RPAREN");
-      return applyFn(name, arg);
+      return applyFn(name, arg, this.rad);
     }
 
     if (t.kind === "LPAREN") {
@@ -258,29 +261,43 @@ class Parser {
   }
 }
 
-function applyFn(name: string, arg: number): number {
+function cleanTrig(val: number): number {
+  return Math.abs(val) < 1e-12 ? 0 : val;
+}
+
+function applyFn(name: string, arg: number, rad = false): number {
   const DEG = Math.PI / 180;
+  const angle = rad ? arg : arg * DEG;
   switch (name) {
     case "sin":
-      return Math.sin(arg * DEG);
+      return cleanTrig(Math.sin(angle));
     case "cos":
-      return Math.cos(arg * DEG);
+      return cleanTrig(Math.cos(angle));
     case "tan": {
-      const t = Math.tan(arg * DEG);
-      if (!isFinite(t) && Math.abs(arg % 180) === 90)
-        throw new Error("Undefined");
-      return t;
+      if (rad) {
+        if (Math.abs(Math.cos(arg)) < 1e-12) throw new Error("Undefined");
+      } else {
+        const mod180 = ((arg % 180) + 180) % 180;
+        if (Math.abs(mod180 - 90) < 1e-12) throw new Error("Undefined");
+      }
+      const t = Math.tan(angle);
+      if (!isFinite(t)) throw new Error("Undefined");
+      return cleanTrig(t);
     }
     case "asin": {
       if (arg < -1 || arg > 1) throw new Error("Domain error");
-      return Math.asin(arg) / DEG;
+      const v = Math.asin(arg);
+      return rad ? v : v / DEG;
     }
     case "acos": {
       if (arg < -1 || arg > 1) throw new Error("Domain error");
-      return Math.acos(arg) / DEG;
+      const v = Math.acos(arg);
+      return rad ? v : v / DEG;
     }
-    case "atan":
-      return Math.atan(arg) / DEG;
+    case "atan": {
+      const v = Math.atan(arg);
+      return rad ? v : v / DEG;
+    }
     case "log": {
       if (arg <= 0) throw new Error("Domain error");
       return Math.log10(arg);
@@ -315,9 +332,9 @@ function factorial(n: number): number {
   return r;
 }
 
-function evaluate(expr: string): number {
+function evaluateFull(expr: string, rad = false): number {
   const tokens = tokenise(expr.trim());
-  const result = new Parser(tokens).parse();
+  const result = new FullParser(tokens, rad).parse();
   if (!isFinite(result)) throw new Error("Not finite");
   return result;
 }
@@ -361,7 +378,7 @@ export default function ScientificCalculator() {
   const [angleMode, setAngleMode] = useState<"DEG" | "RAD">("DEG");
   const ref = useRef<HTMLDivElement>(null);
 
-  const { display, expression, justEvaled, mode } = state;
+  const { display, expression, mode } = state;
 
   // ─── Core mutation ─────────────────────────────────────────────────────────
   const mutate = useCallback((updater: (s: CalcState) => CalcState) => {
@@ -424,10 +441,15 @@ export default function ScientificCalculator() {
   const onNegate = useCallback(() => {
     mutate((s) => {
       // simple: wrap whole expression in -(...)
-      const expr = s.expression;
+      const expr = s.justEvaled ? s.lastResult : s.expression;
       if (!expr || expr === "0") return s;
       const wrapped = `-(${expr})`;
-      return { ...s, expression: wrapped, display: wrapped };
+      return {
+        ...s,
+        expression: wrapped,
+        display: wrapped,
+        justEvaled: false,
+      };
     });
   }, [mutate]);
 
@@ -450,57 +472,21 @@ export default function ScientificCalculator() {
     setState({ ...INIT });
   }, []);
 
-  // Radian evaluator wraps the trig functions
-  function evaluateRad(raw: string): number {
-    const tokens = tokenise(raw.trim());
-    // no conversion needed — just call Math.sin/cos/tan directly
-    const result = new ParserRad(tokens).parse();
-    if (!isFinite(result)) throw new Error("Not finite");
-    return result;
-  }
-
   // equals — evaluate full BODMAS expression
   const onEquals = useCallback(() => {
     mutate((s) => {
-      if (!s.expression) return s;
+      if (!s.expression || s.justEvaled) return s;
       // auto-close parens
-      let expr = s.expression;
-      const opens = (expr.match(/\(/g) || []).length;
-      const closes = (expr.match(/\)/g) || []).length;
-      if (opens > closes) expr += ")".repeat(opens - closes);
-
-      // RAD mode: replace sin/cos/tan with raw radian versions by wrapping
-      if (angleMode === "RAD") {
-        expr = expr
-          .replace(/\bsin\(/g, "__sinR(")
-          .replace(/\bcos\(/g, "__cosR(")
-          .replace(/\btan\(/g, "__tanR(")
-          .replace(/\basin\(/g, "__asinR(")
-          .replace(/\bacos\(/g, "__acosR(")
-          .replace(/\batan\(/g, "__atanR(");
-      }
+      const opens = (s.expression.match(/\(/g) || []).length;
+      const closes = (s.expression.match(/\)/g) || []).length;
+      const closedExpr =
+        s.expression + (opens > closes ? ")".repeat(opens - closes) : "");
 
       try {
-        let finalExpr = expr;
-        if (angleMode === "RAD") {
-          finalExpr = finalExpr
-            .replace(/__sinR\(/g, "sin(")
-            .replace(/__cosR\(/g, "cos(")
-            .replace(/__tanR\(/g, "tan(")
-            .replace(/__asinR\(/g, "asin(")
-            .replace(/__acosR\(/g, "acos(")
-            .replace(/__atanR\(/g, "atan(");
-        }
-        const result =
-          angleMode === "RAD"
-            ? evaluateRad(s.expression)
-            : evaluate(
-                s.expression +
-                  (opens > closes ? ")".repeat(opens - closes) : ""),
-              );
+        const result = evaluateFull(closedExpr, angleMode === "RAD");
         const r = fmt(result);
         setHistory((h) => {
-          const newEntry = { expr: s.expression, result: r };
+          const newEntry = { expr: closedExpr, result: r };
           // Check if the last entry is the same to avoid duplicates
           if (
             h.length > 0 &&
@@ -514,7 +500,7 @@ export default function ScientificCalculator() {
         return {
           ...s,
           display: r,
-          expression: r,
+          expression: `${closedExpr} =`,
           justEvaled: true,
           mode: "normal",
           lastResult: r,
@@ -755,7 +741,7 @@ export default function ScientificCalculator() {
         aria-atomic="true"
       >
         <div className="text-xs sm:text-sm md:text-base text-slate-400 dark:text-slate-400 min-h-[1rem] sm:min-h-[1.25rem] md:min-h-[1.5rem] break-all leading-relaxed">
-          {expression || "0"}
+          {expression || "\u00A0"}
         </div>
         <div
           className={`text-xl sm:text-2xl md:text-3xl font-extrabold ${mode === "error" ? "text-red-500 dark:text-red-400" : "text-indigo-600 dark:text-indigo-400"} break-all leading-none mt-1`}
@@ -839,7 +825,7 @@ export default function ScientificCalculator() {
                     e.preventDefault();
                     setState((s) => ({
                       ...s,
-                      expression: h.result,
+                      expression: `${h.expr} =`,
                       display: h.result,
                       justEvaled: true,
                       mode: "normal",
@@ -850,7 +836,7 @@ export default function ScientificCalculator() {
                 onClick={() => {
                   setState((s) => ({
                     ...s,
-                    expression: h.result,
+                    expression: `${h.expr} =`,
                     display: h.result,
                     justEvaled: true,
                     mode: "normal",
@@ -887,191 +873,4 @@ export default function ScientificCalculator() {
   );
 }
 
-// ─── Radian-mode parser (no degree conversion) ────────────────────────────────
-function applyFnRad(name: string, arg: number): number {
-  switch (name) {
-    case "sin":
-      return Math.sin(arg);
-    case "cos":
-      return Math.cos(arg);
-    case "tan": {
-      const t = Math.tan(arg);
-      if (!isFinite(t)) throw new Error("Undefined");
-      return t;
-    }
-    case "asin": {
-      if (arg < -1 || arg > 1) throw new Error("Domain error");
-      return Math.asin(arg);
-    }
-    case "acos": {
-      if (arg < -1 || arg > 1) throw new Error("Domain error");
-      return Math.acos(arg);
-    }
-    case "atan":
-      return Math.atan(arg);
-    case "log": {
-      if (arg <= 0) throw new Error("Domain error");
-      return Math.log10(arg);
-    }
-    case "ln": {
-      if (arg <= 0) throw new Error("Domain error");
-      return Math.log(arg);
-    }
-    case "sqrt": {
-      if (arg < 0) throw new Error("Domain error");
-      return Math.sqrt(arg);
-    }
-    case "abs":
-      return Math.abs(arg);
-    case "exp":
-      return Math.exp(arg);
-    case "ceil":
-      return Math.ceil(arg);
-    case "floor":
-      return Math.floor(arg);
-    case "round":
-      return Math.round(arg);
-    default:
-      throw new Error(`Unknown function: ${name}`);
-  }
-}
-
-class ParserRad extends Parser {
-  constructor(toks: Token[]) {
-    super(toks);
-  }
-}
-
-// Override applyFn via module-level switch; ParserRad calls applyFn internally.
-// Since JS doesn't support true method override here without refactor, we patch
-// applyFn at call time by replacing it globally only during RAD eval.
-// A cleaner solution is to pass angleMode into the Parser constructor:
-// We do that properly here:
-class FullParser {
-  private pos = 0;
-  constructor(
-    private toks: Token[],
-    private rad: boolean,
-  ) {}
-  private peek(): Token | null {
-    return this.toks[this.pos] ?? null;
-  }
-  private consume(): Token {
-    return this.toks[this.pos++];
-  }
-  private expect(kind: TokenKind): Token {
-    const t = this.peek();
-    if (!t || t.kind !== kind) throw new Error(`Expected ${kind}`);
-    return this.consume();
-  }
-  parse(): number {
-    if (this.toks.length === 0) throw new Error("Empty");
-    const r = this.expr();
-    if (this.pos < this.toks.length) throw new Error("Unexpected token");
-    return r;
-  }
-  private expr(): number {
-    let l = this.term();
-    while (true) {
-      const t = this.peek();
-      if (t?.kind === "PLUS") {
-        this.consume();
-        l = l + this.term();
-      } else if (t?.kind === "MINUS") {
-        this.consume();
-        l = l - this.term();
-      } else break;
-    }
-    return l;
-  }
-  private term(): number {
-    let l = this.factor();
-    while (true) {
-      const t = this.peek();
-      if (t?.kind === "MUL") {
-        this.consume();
-        l = l * this.factor();
-      } else if (t?.kind === "DIV") {
-        this.consume();
-        const d = this.factor();
-        if (d === 0) throw new Error("Division by zero");
-        l = l / d;
-      } else if (t?.kind === "MOD") {
-        this.consume();
-        l = l % this.factor();
-      } else break;
-    }
-    return l;
-  }
-  private factor(): number {
-    let base = this.unary();
-    while (true) {
-      const t = this.peek();
-      if (t?.kind === "LPAREN" || t?.kind === "CONST" || t?.kind === "FN")
-        base = base * this.unary();
-      else break;
-    }
-    if (this.peek()?.kind === "POW") {
-      this.consume();
-      return Math.pow(base, this.factor());
-    }
-    return base;
-  }
-  private unary(): number {
-    const t = this.peek();
-    if (t?.kind === "MINUS") {
-      this.consume();
-      return -this.primary();
-    }
-    if (t?.kind === "PLUS") {
-      this.consume();
-      return this.primary();
-    }
-    return this.primary();
-  }
-  private primary(): number {
-    const t = this.peek();
-    if (!t) throw new Error("Unexpected end");
-    if (t.kind === "NUMBER") {
-      this.consume();
-      return t.value as number;
-    }
-    if (t.kind === "CONST") {
-      this.consume();
-      return CONST_NAMES[t.value as string];
-    }
-    if (t.kind === "FN") {
-      const name = t.value as string;
-      this.consume();
-      this.expect("LPAREN");
-      const arg = this.expr();
-      this.expect("RPAREN");
-      return this.rad ? applyFnRad(name, arg) : applyFn(name, arg);
-    }
-    if (t.kind === "LPAREN") {
-      this.consume();
-      const v = this.expr();
-      this.expect("RPAREN");
-      return v;
-    }
-    throw new Error(`Unexpected: ${t.value}`);
-  }
-}
-
-// Replace the exported evaluate functions to use FullParser
-function evaluateFull(expr: string, rad = false): number {
-  const tokens = tokenise(expr.trim());
-  const result = new FullParser(tokens, rad).parse();
-  if (!isFinite(result)) throw new Error("Not finite");
-  return result;
-}
-
-// We need to fix onEquals to use evaluateFull. The component above uses a
-// closure that captures angleMode. We patch this by exporting evaluateFull
-// and having the component use it. Since the component is self-contained,
-// the fix is to replace the `evaluate` call inside onEquals with `evaluateFull`.
-// The component already does this via the `evaluateRad` helper which we now
-// simplify — the actual logic fix is embedded in the component. The duplicate
-// Parser/ParserRad classes above are superseded by FullParser.
-// ─── End of file ───────────────────────────────────────────────────────────
 export { evaluateFull };

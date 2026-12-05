@@ -17,7 +17,7 @@
   --other: #d946ef;
 
   /* Light theme colors */
-  --bg-light: #f6f8fc;
+  --bg-light: #f4f7fb;
   --surface-light: #ffffff;
   --border-light: #e2e8f0;
   --text-light: #0f172a;
@@ -26,7 +26,7 @@
 
 .dark {
   /* Dark theme colors */
-  --bg-dark: #070b14;
+  --bg-dark: #060913;
   --surface-dark: #0f172a;
   --border-dark: #1e293b;
   --text-dark: #f1f5f9;
@@ -49,7 +49,7 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 
-  background-color: #f6f8fc;
+  background-color: #f4f7fb;
 
   color: #0f172a;
   line-height: 1.6;
@@ -67,60 +67,70 @@ body.theme-changing *::after {
   transition: none !important;
 }
 
-/* Dark Theme - deep midnight navy-slate */
+/* Dark Theme - deep obsidian midnight navy */
 .dark body {
-  background-color: #070b14;
+  background-color: #060913;
 
   color: #f1f5f9;
 }
 
 /* ========== GLOBAL AMBIENT BACKGROUND ========== */
 .app-bg-canvas {
-  background-color: #f6f8fc;
+  background-color: #f4f7fb;
   background-image:
     radial-gradient(
-      ellipse 85% 50% at 15% -10%,
-      rgba(59, 130, 246, 0.085),
+      ellipse 75% 48% at 12% -6%,
+      rgba(56, 189, 248, 0.12),
+      transparent 68%
+    ),
+    radial-gradient(
+      ellipse 65% 42% at 50% -10%,
+      rgba(59, 130, 246, 0.09),
       transparent 70%
     ),
     radial-gradient(
-      ellipse 70% 45% at 88% -8%,
-      rgba(99, 102, 241, 0.075),
-      transparent 70%
+      ellipse 70% 48% at 90% -4%,
+      rgba(99, 102, 241, 0.1),
+      transparent 68%
     ),
     radial-gradient(
-      ellipse 75% 45% at 50% 42%,
-      rgba(224, 242, 254, 0.45),
-      transparent 70%
+      ellipse 80% 50% at 50% 45%,
+      rgba(255, 255, 255, 0.65),
+      transparent 72%
     ),
     radial-gradient(
-      ellipse 75% 40% at 50% 102%,
-      rgba(99, 102, 241, 0.045),
+      ellipse 80% 42% at 50% 104%,
+      rgba(99, 102, 241, 0.055),
       transparent 70%
     );
 }
 
 .dark .app-bg-canvas {
-  background-color: #070b14;
+  background-color: #060913;
   background-image:
     radial-gradient(
-      ellipse 85% 50% at 15% -10%,
-      rgba(59, 130, 246, 0.13),
+      ellipse 75% 50% at 14% -8%,
+      rgba(37, 99, 235, 0.17),
+      transparent 68%
+    ),
+    radial-gradient(
+      ellipse 60% 40% at 52% -12%,
+      rgba(99, 102, 241, 0.13),
       transparent 70%
     ),
     radial-gradient(
-      ellipse 70% 45% at 88% -8%,
-      rgba(99, 102, 241, 0.11),
-      transparent 70%
+      ellipse 68% 45% at 88% -6%,
+      rgba(14, 165, 233, 0.11),
+      transparent 68%
     ),
     radial-gradient(
-      ellipse 65% 45% at 50% 45%,
-      rgba(14, 165, 233, 0.045),
-      transparent 70%
+      ellipse 75% 45% at 50% 48%,
+      rgba(30, 58, 138, 0.08),
+      transparent 72%
     ),
     radial-gradient(
-      ellipse 75% 40% at 50% 102%,
-      rgba(79, 70, 229, 0.07),
+      ellipse 80% 40% at 50% 104%,
+      rgba(79, 70, 229, 0.09),
       transparent 70%
     );
 }
@@ -131,7 +141,7 @@ body.theme-changing *::after {
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: #edf2f7;
 }
 
 ::-webkit-scrollbar-thumb {
@@ -141,7 +151,7 @@ body.theme-changing *::after {
 }
 
 .dark ::-webkit-scrollbar-track {
-  background: #070b14;
+  background: #060913;
 }
 
 .dark ::-webkit-scrollbar-thumb {

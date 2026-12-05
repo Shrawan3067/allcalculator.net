@@ -23,7 +23,10 @@ const poppins = Poppins({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#6366f1",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f4f7fb" },
+    { media: "(prefers-color-scheme: dark)", color: "#060913" },
+  ],
 };
 
 export const metadata: Metadata = {
@@ -101,16 +104,23 @@ export default function RootLayout({
         ></script>
       </head>
       <body className={`${poppins.variable} relative min-h-screen flex flex-col`}>
-        {/* Global clean ambient canvas backdrop */}
+        {/* Global clean ambient studio backdrop */}
         <div
           aria-hidden="true"
           className="fixed inset-0 -z-10 pointer-events-none overflow-hidden app-bg-canvas"
         >
           <div
-            className="absolute -top-32 left-1/2 -translate-x-1/2 w-[1100px] h-[420px] rounded-full opacity-55 dark:opacity-35 blur-3xl"
+            className="absolute -top-40 left-1/2 -translate-x-1/2 w-[1200px] h-[460px] rounded-full opacity-65 dark:opacity-45 blur-3xl"
             style={{
               background:
-                "radial-gradient(closest-side, rgba(59, 130, 246, 0.12), rgba(99, 102, 241, 0.05), transparent)",
+                "radial-gradient(closest-side, rgba(59, 130, 246, 0.14), rgba(99, 102, 241, 0.06), transparent)",
+            }}
+          />
+          <div
+            className="absolute -bottom-48 left-1/2 -translate-x-1/2 w-[1000px] h-[360px] rounded-full opacity-40 dark:opacity-30 blur-3xl"
+            style={{
+              background:
+                "radial-gradient(closest-side, rgba(99, 102, 241, 0.1), rgba(14, 165, 233, 0.05), transparent)",
             }}
           />
         </div>
