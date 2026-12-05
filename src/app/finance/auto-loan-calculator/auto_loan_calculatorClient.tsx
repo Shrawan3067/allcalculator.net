@@ -508,7 +508,6 @@ export default function AutoLoanCalculator() {
   const [apr, setApr] = useState(6.9);
   const [termMonths, setTermMonths] = useState(60);
   const [extraMonthly, setExtraMonthly] = useState(0);
-  const [activeTab, setActiveTab] = useState<"summary" | "amort">("summary");
 
   // Read URL query parameters after state is initialized
   useEffect(() => {
@@ -971,155 +970,122 @@ export default function AutoLoanCalculator() {
               />
             </div>
 
-            {/* Segmented View Tabs */}
-            <div className="w-full min-w-0 space-y-4">
-              <div className="flex w-full sm:w-auto sm:inline-flex p-1 rounded-xl bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/60">
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("summary")}
-                  className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
-                    activeTab === "summary"
-                      ? "bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs"
-                      : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
-                  }`}
-                >
-                  <i className="fas fa-chart-pie text-xs" aria-hidden="true" />
-                  Summary
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("amort")}
-                  className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap ${
-                    activeTab === "amort"
-                      ? "bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs"
-                      : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
-                  }`}
-                >
-                  <i className="fas fa-table-list text-xs" aria-hidden="true" />
-                  Amortization Schedule
-                </button>
-              </div>
-
-              <div className="w-full min-w-0">
-                {activeTab === "summary" && (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    <SectionCard>
-                      <SectionHead
-                        iconClass="fa-receipt"
-                        title="Payment Breakdown"
-                        color="indigo"
-                      />
-                      <div className="p-5">
-                        <div className="divide-y divide-slate-100 dark:divide-slate-800/70">
-                          <div className="flex justify-between py-2.5 first:pt-0 text-sm">
-                            <span className="text-slate-600 dark:text-slate-400">
-                              Vehicle Price
-                            </span>
-                            <span className="font-semibold tabular-nums text-slate-900 dark:text-slate-100">
-                              {fmt(vehiclePrice)}
-                            </span>
-                          </div>
-                          <div className="flex justify-between py-2.5 text-sm text-emerald-600 dark:text-emerald-400">
-                            <span>Down Payment</span>
-                            <span className="font-semibold tabular-nums">
-                              - {fmt(downPayment)}
-                            </span>
-                          </div>
-                          <div className="flex justify-between py-2.5 text-sm text-emerald-600 dark:text-emerald-400">
-                            <span>Dealer Rebates</span>
-                            <span className="font-semibold tabular-nums">
-                              - {fmt(rebate)}
-                            </span>
-                          </div>
-                          <div
-                            className={`flex justify-between py-2.5 text-sm ${
-                              result.netTradeEquity >= 0
-                                ? "text-emerald-600 dark:text-emerald-400"
-                                : "text-rose-600 dark:text-rose-400"
-                            }`}
-                          >
-                            <span>Net Trade Equity</span>
-                            <span className="font-semibold tabular-nums">
-                              {result.netTradeEquity >= 0 ? "- " : "+ "}
-                              {fmt(Math.abs(result.netTradeEquity))}
-                            </span>
-                          </div>
-                          <div className="flex justify-between py-2.5 text-sm text-amber-600 dark:text-amber-400">
-                            <span>Taxes &amp; Fees</span>
-                            <span className="font-semibold tabular-nums">
-                              + {fmt(result.taxAmount + result.totalFees)}
-                            </span>
-                          </div>
-                        </div>
-                        <div className="mt-3 pt-3 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center text-sm font-bold text-slate-900 dark:text-white">
-                          <span>Amount Financed</span>
-                          <span className="text-base tabular-nums text-indigo-600 dark:text-indigo-400">
-                            {fmt(result.loanAmount)}
-                          </span>
-                        </div>
+            {/* Summary & Amortization Schedule */}
+            <div className="w-full min-w-0 space-y-5">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <SectionCard>
+                  <SectionHead
+                    iconClass="fa-receipt"
+                    title="Payment Breakdown"
+                    color="indigo"
+                  />
+                  <div className="p-5">
+                    <div className="divide-y divide-slate-100 dark:divide-slate-800/70">
+                      <div className="flex justify-between py-2.5 first:pt-0 text-sm">
+                        <span className="text-slate-600 dark:text-slate-400">
+                          Vehicle Price
+                        </span>
+                        <span className="font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                          {fmt(vehiclePrice)}
+                        </span>
                       </div>
-                    </SectionCard>
-
-                    <SectionCard>
-                      <SectionHead
-                        iconClass="fa-lightbulb"
-                        title="Interest Insights"
-                        color="amber"
-                      />
-                      <div className="p-5 space-y-3.5">
-                        <div className="p-3.5 rounded-xl bg-slate-50/80 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800">
-                          <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                            Over this{" "}
-                            <span className="font-semibold text-slate-900 dark:text-white">
-                              {termMonths}-month
-                            </span>{" "}
-                            term at{" "}
-                            <span className="font-semibold text-slate-900 dark:text-white">
-                              {apr}% APR
-                            </span>
-                            , total interest equals{" "}
-                            <span className="font-bold text-rose-600 dark:text-rose-400 tabular-nums">
-                              {fmt(result.totalInterest)}
-                            </span>
-                            .
-                          </p>
-                        </div>
-
-                        {extraMonthly > 0 && (
-                          <div className="p-3.5 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900/50">
-                            <p className="text-xs sm:text-sm text-emerald-800 dark:text-emerald-300 leading-relaxed">
-                              Paying an extra{" "}
-                              <span className="font-bold tabular-nums">
-                                {fmt(extraMonthly)}/mo
-                              </span>{" "}
-                              shortens your payoff to{" "}
-                              <span className="font-bold">
-                                {result.effectivePayoff} months
-                              </span>{" "}
-                              instead of {termMonths} months.
-                            </p>
-                          </div>
-                        )}
-
-                        {result.netTradeEquity < 0 && (
-                          <div className="bg-rose-50 dark:bg-rose-950/30 rounded-xl p-3.5 border border-rose-200/70 dark:border-rose-900/40">
-                            <p className="text-xs text-rose-700 dark:text-rose-300 font-medium leading-relaxed">
-                              <strong>Negative Equity Warning:</strong>{" "}
-                              {fmt(Math.abs(result.netTradeEquity))} in negative
-                              trade-in equity is rolled into your new loan,
-                              increasing the amount financed and monthly
-                              payment.
-                            </p>
-                          </div>
-                        )}
+                      <div className="flex justify-between py-2.5 text-sm text-emerald-600 dark:text-emerald-400">
+                        <span>Down Payment</span>
+                        <span className="font-semibold tabular-nums">
+                          - {fmt(downPayment)}
+                        </span>
                       </div>
-                    </SectionCard>
+                      <div className="flex justify-between py-2.5 text-sm text-emerald-600 dark:text-emerald-400">
+                        <span>Dealer Rebates</span>
+                        <span className="font-semibold tabular-nums">
+                          - {fmt(rebate)}
+                        </span>
+                      </div>
+                      <div
+                        className={`flex justify-between py-2.5 text-sm ${
+                          result.netTradeEquity >= 0
+                            ? "text-emerald-600 dark:text-emerald-400"
+                            : "text-rose-600 dark:text-rose-400"
+                        }`}
+                      >
+                        <span>Net Trade Equity</span>
+                        <span className="font-semibold tabular-nums">
+                          {result.netTradeEquity >= 0 ? "- " : "+ "}
+                          {fmt(Math.abs(result.netTradeEquity))}
+                        </span>
+                      </div>
+                      <div className="flex justify-between py-2.5 text-sm text-amber-600 dark:text-amber-400">
+                        <span>Taxes &amp; Fees</span>
+                        <span className="font-semibold tabular-nums">
+                          + {fmt(result.taxAmount + result.totalFees)}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="mt-3 pt-3 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center text-sm font-bold text-slate-900 dark:text-white">
+                      <span>Amount Financed</span>
+                      <span className="text-base tabular-nums text-indigo-600 dark:text-indigo-400">
+                        {fmt(result.loanAmount)}
+                      </span>
+                    </div>
                   </div>
-                )}
-                {activeTab === "amort" && (
-                  <AmortTable schedule={result.schedule} />
-                )}
+                </SectionCard>
+
+                <SectionCard>
+                  <SectionHead
+                    iconClass="fa-lightbulb"
+                    title="Interest Insights"
+                    color="amber"
+                  />
+                  <div className="p-5 space-y-3.5">
+                    <div className="p-3.5 rounded-xl bg-slate-50/80 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800">
+                      <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                        Over this{" "}
+                        <span className="font-semibold text-slate-900 dark:text-white">
+                          {termMonths}-month
+                        </span>{" "}
+                        term at{" "}
+                        <span className="font-semibold text-slate-900 dark:text-white">
+                          {apr}% APR
+                        </span>
+                        , total interest equals{" "}
+                        <span className="font-bold text-rose-600 dark:text-rose-400 tabular-nums">
+                          {fmt(result.totalInterest)}
+                        </span>
+                        .
+                      </p>
+                    </div>
+
+                    {extraMonthly > 0 && (
+                      <div className="p-3.5 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900/50">
+                        <p className="text-xs sm:text-sm text-emerald-800 dark:text-emerald-300 leading-relaxed">
+                          Paying an extra{" "}
+                          <span className="font-bold tabular-nums">
+                            {fmt(extraMonthly)}/mo
+                          </span>{" "}
+                          shortens your payoff to{" "}
+                          <span className="font-bold">
+                            {result.effectivePayoff} months
+                          </span>{" "}
+                          instead of {termMonths} months.
+                        </p>
+                      </div>
+                    )}
+
+                    {result.netTradeEquity < 0 && (
+                      <div className="bg-rose-50 dark:bg-rose-950/30 rounded-xl p-3.5 border border-rose-200/70 dark:border-rose-900/40">
+                        <p className="text-xs text-rose-700 dark:text-rose-300 font-medium leading-relaxed">
+                          <strong>Negative Equity Warning:</strong>{" "}
+                          {fmt(Math.abs(result.netTradeEquity))} in negative
+                          trade-in equity is rolled into your new loan,
+                          increasing the amount financed and monthly payment.
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </SectionCard>
               </div>
+
+              <AmortTable schedule={result.schedule} />
             </div>
 
             {/* Disclaimer Note */}
