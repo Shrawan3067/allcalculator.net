@@ -211,7 +211,7 @@ function PremiumDonut({ principal, interest, taxes, fees }: PremiumDonutProps) {
   const off4 = -(d1 + d2 + d3 + gap * 3.5);
 
   return (
-    <div className="flex flex-col sm:flex-row items-center gap-6 p-5">
+    <div className="flex flex-col sm:flex-row items-center gap-5 sm:gap-6 p-4 sm:p-5">
       <div
         className="relative flex-shrink-0"
         style={{ width: 140, height: 140 }}
@@ -388,7 +388,7 @@ function AmortTable({ schedule }: { schedule: AmortRow[] }) {
 
   return (
     <SectionCard>
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-5 py-4 border-b border-slate-100 dark:border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-4 sm:px-5 py-4 border-b border-slate-100 dark:border-slate-800">
         <div className="flex items-center gap-2.5">
           <span className="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xs">
             <i className="fas fa-table-list" aria-hidden="true" />
@@ -879,7 +879,7 @@ export default function AutoLoanCalculator() {
           <div className="space-y-5 w-full min-w-0">
             {/* Hero Monthly Payment + Cost Donut */}
             <SectionCard className="border-indigo-500/20 dark:border-indigo-400/20">
-              <div className="relative overflow-hidden bg-gradient-to-br from-indigo-600 via-indigo-600 to-blue-600 dark:from-indigo-950 dark:via-slate-900 dark:to-indigo-900/70 p-6 text-white">
+              <div className="relative overflow-hidden bg-gradient-to-br from-indigo-600 via-indigo-600 to-blue-600 dark:from-indigo-950 dark:via-slate-900 dark:to-indigo-900/70 p-4 sm:p-6 text-white">
                 <div
                   className="pointer-events-none absolute -top-16 -right-16 w-56 h-56 rounded-full opacity-20 blur-2xl"
                   style={{
@@ -888,14 +888,14 @@ export default function AutoLoanCalculator() {
                   }}
                   aria-hidden="true"
                 />
-                <div className="relative z-10 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-                  <div>
+                <div className="relative z-10 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 sm:gap-4">
+                  <div className="min-w-0">
                     <div className="text-[11px] font-semibold uppercase tracking-wider text-indigo-100/80 mb-1">
                       Estimated Monthly Payment
                     </div>
-                    <div className="text-4xl sm:text-[42px] font-extrabold tabular-nums tracking-tight leading-none">
+                    <div className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold tabular-nums tracking-tight leading-none break-words">
                       {fmt(result.monthlyPayment)}
-                      <span className="text-sm font-medium text-indigo-200/90 ml-1.5">
+                      <span className="text-xs sm:text-sm font-medium text-indigo-200/90 ml-1.5">
                         /mo
                       </span>
                     </div>
@@ -908,7 +908,7 @@ export default function AutoLoanCalculator() {
                   )}
                 </div>
 
-                <div className="relative z-10 grid grid-cols-3 gap-4 pt-5 mt-5 border-t border-white/15">
+                <div className="relative z-10 grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 pt-4 sm:pt-5 mt-4 sm:mt-5 border-t border-white/15">
                   <div>
                     <div className="text-[10px] text-indigo-100/75 uppercase tracking-wider font-semibold mb-0.5">
                       Amount Financed
@@ -925,7 +925,7 @@ export default function AutoLoanCalculator() {
                       {result.effectivePayoff} mos
                     </div>
                   </div>
-                  <div>
+                  <div className="col-span-2 sm:col-span-1">
                     <div className="text-[10px] text-indigo-100/75 uppercase tracking-wider font-semibold mb-0.5">
                       Payoff Date
                     </div>
@@ -973,11 +973,11 @@ export default function AutoLoanCalculator() {
 
             {/* Segmented View Tabs */}
             <div className="w-full min-w-0 space-y-4">
-              <div className="inline-flex p-1 rounded-xl bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/60">
+              <div className="flex w-full sm:w-auto sm:inline-flex p-1 rounded-xl bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/60">
                 <button
                   type="button"
                   onClick={() => setActiveTab("summary")}
-                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                  className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
                     activeTab === "summary"
                       ? "bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs"
                       : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
@@ -989,7 +989,7 @@ export default function AutoLoanCalculator() {
                 <button
                   type="button"
                   onClick={() => setActiveTab("amort")}
-                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                  className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap ${
                     activeTab === "amort"
                       ? "bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs"
                       : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"

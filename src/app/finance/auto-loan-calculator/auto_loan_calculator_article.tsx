@@ -1,7 +1,7 @@
 export default function AutoLoanArticle() {
   return (
     <article
-      className="w-full max-w-[75ch] mx-auto px-6 py-16 text-[18px] leading-[1.8] font-sans text-slate-800 dark:text-slate-100"
+      className="w-full max-w-[75ch] mx-auto px-0 sm:px-4 md:px-6 py-8 sm:py-12 md:py-16 text-base sm:text-[17px] md:text-[18px] leading-[1.75] sm:leading-[1.8] font-sans text-slate-800 dark:text-slate-100"
     >
       <style>{`
         .article-root { font-family: var(--font-poppins), 'Poppins', sans-serif; }
@@ -224,13 +224,22 @@ export default function AutoLoanArticle() {
 
         strong { font-weight: 600; }
         em { font-style: italic; }
+
+        @media (max-width: 639px) {
+          .dropcap::first-letter { font-size: 3.25rem; }
+          .pull-quote { font-size: 1.125rem; padding: 1rem 1rem; margin: 1.75rem 0; }
+          .state-card { padding: 1rem; }
+          .formula-block { padding: 0.9rem 1rem; font-size: 0.85rem; }
+          .styled-table { font-size: 0.82rem; }
+          .styled-table th, .styled-table td { padding: 0.45rem 0.55rem; }
+        }
       `}</style>
 
       <div className="article-root">
         {/* ── HEADER ── */}
         <header className="mb-12 text-center">
           <span className="meta-tag">Auto Finance · Personal Finance</span>
-          <h2 className="display-font text-4xl md:text-5xl font-bold leading-tight mt-4 mb-5 text-slate-900 dark:text-slate-100">
+          <h2 className="display-font text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold leading-tight mt-4 mb-5 text-slate-900 dark:text-slate-100">
             Auto Loan Calculator: Know Your Real Monthly Payment Before You Step
             Into the Dealership
           </h2>
@@ -651,16 +660,18 @@ M ≈ $481.23/month`}</pre>
           ].map(({ heading, rows, note }) => (
             <div key={heading} className="state-card">
               <h3>{heading}</h3>
-              <table className="styled-table">
-                <tbody>
-                  {rows.map(([item, val]) => (
-                    <tr key={item}>
-                      <td className="dark:text-slate-100">{item}</td>
-                      <td className="text-right dark:text-slate-100">{val}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <div className="overflow-x-auto w-full [-webkit-overflow-scrolling:touch]">
+                <table className="styled-table">
+                  <tbody>
+                    {rows.map(([item, val]) => (
+                      <tr key={item}>
+                        <td className="dark:text-slate-100">{item}</td>
+                        <td className="text-right dark:text-slate-100">{val}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
               <p className="text-sm text-slate-800 dark:text-slate-400 mt-3 leading-relaxed italic">
                 {note}
               </p>
@@ -686,33 +697,35 @@ M ≈ $481.23/month`}</pre>
             more in interest over the loan term. Here&apos;s what that looks
             like on a 60-month loan:
           </p>
-          <table className="styled-table styled-table-plain mb-6">
-            <thead>
-              <tr>
-                <th className="dark:text-slate-100">Credit Score</th>
-                <th className="dark:text-slate-100">Typical APR (New Car)</th>
-                <th className="dark:text-slate-100">Monthly Payment</th>
-                <th className="dark:text-slate-100">Total Interest (60 mo.)</th>
-              </tr>
-            </thead>
-            <tbody>
-              {[
-                ["781–850 (Super prime)", "5.2%", "$570", "$4,200"],
-                ["661–780 (Prime)", "6.9%", "$592", "$5,520"],
-                ["601–660 (Near prime)", "9.6%", "$633", "$7,980"],
-                ["501–600 (Subprime)", "13.1%", "$686", "$11,160"],
-                ["300–500 (Deep sub)", "15.7%+", "$720+", "$13,200+"],
-              ].map((row, i) => (
-                <tr key={i}>
-                  {row.map((cell, j) => (
-                    <td key={j} className="dark:text-slate-100">
-                      {cell}
-                    </td>
-                  ))}
+          <div className="overflow-x-auto w-full mb-6 [-webkit-overflow-scrolling:touch]">
+            <table className="styled-table styled-table-plain mb-0">
+              <thead>
+                <tr>
+                  <th className="dark:text-slate-100">Credit Score</th>
+                  <th className="dark:text-slate-100">Typical APR (New Car)</th>
+                  <th className="dark:text-slate-100">Monthly Payment</th>
+                  <th className="dark:text-slate-100">Total Interest (60 mo.)</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {[
+                  ["781–850 (Super prime)", "5.2%", "$570", "$4,200"],
+                  ["661–780 (Prime)", "6.9%", "$592", "$5,520"],
+                  ["601–660 (Near prime)", "9.6%", "$633", "$7,980"],
+                  ["501–600 (Subprime)", "13.1%", "$686", "$11,160"],
+                  ["300–500 (Deep sub)", "15.7%+", "$720+", "$13,200+"],
+                ].map((row, i) => (
+                  <tr key={i}>
+                    {row.map((cell, j) => (
+                      <td key={j} className="dark:text-slate-100">
+                        {cell}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           <p className="text-xs text-slate-400 dark:text-slate-400 italic mb-5">
             Approximate averages based on 2024 Experian State of the Automotive
             Finance Market data. Rates vary by lender and loan term.
@@ -728,54 +741,56 @@ M ≈ $481.23/month`}</pre>
             history. Used car loan rates typically run 1.5%–3% higher than new
             car rates for the same credit profile.
           </p>
-          <table className="styled-table styled-table-plain mb-5">
-            <thead>
-              <tr>
-                <th className="dark:text-slate-100">Vehicle Age</th>
-                <th className="dark:text-slate-100">
-                  Typical APR (Good Credit)
-                </th>
-                <th className="dark:text-slate-100">Notes</th>
-              </tr>
-            </thead>
-            <tbody>
-              {[
-                [
-                  "New (current year)",
-                  "5.0%–7.5%",
-                  "Best rates; manufacturer incentives possible",
-                ],
-                [
-                  "1–2 years old (CPO)",
-                  "5.5%–8.0%",
-                  "Certified pre-owned often gets near-new rates",
-                ],
-                [
-                  "3–5 years old",
-                  "7.0%–10.5%",
-                  "Standard used; lender varies widely",
-                ],
-                [
-                  "6–10 years old",
-                  "9.0%–14%",
-                  "Higher risk; shorter max terms",
-                ],
-                [
-                  "10+ years / high miles",
-                  "12%–20%+",
-                  "Harder to finance; specialty lenders",
-                ],
-              ].map((row, i) => (
-                <tr key={i}>
-                  {row.map((cell, j) => (
-                    <td key={j} className="dark:text-slate-100">
-                      {cell}
-                    </td>
-                  ))}
+          <div className="overflow-x-auto w-full mb-5 [-webkit-overflow-scrolling:touch]">
+            <table className="styled-table styled-table-plain mb-0">
+              <thead>
+                <tr>
+                  <th className="dark:text-slate-100">Vehicle Age</th>
+                  <th className="dark:text-slate-100">
+                    Typical APR (Good Credit)
+                  </th>
+                  <th className="dark:text-slate-100">Notes</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {[
+                  [
+                    "New (current year)",
+                    "5.0%–7.5%",
+                    "Best rates; manufacturer incentives possible",
+                  ],
+                  [
+                    "1–2 years old (CPO)",
+                    "5.5%–8.0%",
+                    "Certified pre-owned often gets near-new rates",
+                  ],
+                  [
+                    "3–5 years old",
+                    "7.0%–10.5%",
+                    "Standard used; lender varies widely",
+                  ],
+                  [
+                    "6–10 years old",
+                    "9.0%–14%",
+                    "Higher risk; shorter max terms",
+                  ],
+                  [
+                    "10+ years / high miles",
+                    "12%–20%+",
+                    "Harder to finance; specialty lenders",
+                  ],
+                ].map((row, i) => (
+                  <tr key={i}>
+                    {row.map((cell, j) => (
+                      <td key={j} className="dark:text-slate-100">
+                        {cell}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
 
           <h3 className="text-xl font-bold text-slate-800 dark:text-slate-100 mb-3">
             Down Payment and Trade-In
@@ -807,57 +822,59 @@ M ≈ $481.23/month`}</pre>
             lender actually approved. On a $30,000 loan, a 1.5% dealer markup
             can cost $1,200–$2,400 over the loan term.
           </p>
-          <table className="styled-table styled-table-plain mb-5">
-            <thead>
-              <tr>
-                <th className="dark:text-slate-100">Lender Type</th>
-                <th className="dark:text-slate-100">Typical Rate Advantage</th>
-                <th className="dark:text-slate-100">Notes</th>
-              </tr>
-            </thead>
-            <tbody>
-              {[
-                [
-                  "Manufacturer/Captive (good credit)",
-                  "Sometimes 0%–2.9% promo",
-                  "Best deals when credit qualifies; may waive rebate",
-                ],
-                [
-                  "Credit union",
-                  "0.5%–2.0% below bank avg",
-                  "Best non-promo rates; membership required",
-                ],
-                [
-                  "Community / regional bank",
-                  "Competitive, varies",
-                  "Good alternative; pre-approval gives leverage",
-                ],
-                [
-                  "Online lenders (LightStream, etc.)",
-                  "Very competitive",
-                  "Fast pre-approval; no dealer markup",
-                ],
-                [
-                  "Dealer finance (no pre-approval)",
-                  "Often +1%–3% markup",
-                  "Convenient but expensive without leverage",
-                ],
-                [
-                  "Buy-here-pay-here lots",
-                  "15%–29%+",
-                  "Last resort; predatory for most buyers",
-                ],
-              ].map((row, i) => (
-                <tr key={i}>
-                  {row.map((cell, j) => (
-                    <td key={j} className="dark:text-slate-100">
-                      {cell}
-                    </td>
-                  ))}
+          <div className="overflow-x-auto w-full mb-5 [-webkit-overflow-scrolling:touch]">
+            <table className="styled-table styled-table-plain mb-0">
+              <thead>
+                <tr>
+                  <th className="dark:text-slate-100">Lender Type</th>
+                  <th className="dark:text-slate-100">Typical Rate Advantage</th>
+                  <th className="dark:text-slate-100">Notes</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {[
+                  [
+                    "Manufacturer/Captive (good credit)",
+                    "Sometimes 0%–2.9% promo",
+                    "Best deals when credit qualifies; may waive rebate",
+                  ],
+                  [
+                    "Credit union",
+                    "0.5%–2.0% below bank avg",
+                    "Best non-promo rates; membership required",
+                  ],
+                  [
+                    "Community / regional bank",
+                    "Competitive, varies",
+                    "Good alternative; pre-approval gives leverage",
+                  ],
+                  [
+                    "Online lenders (LightStream, etc.)",
+                    "Very competitive",
+                    "Fast pre-approval; no dealer markup",
+                  ],
+                  [
+                    "Dealer finance (no pre-approval)",
+                    "Often +1%–3% markup",
+                    "Convenient but expensive without leverage",
+                  ],
+                  [
+                    "Buy-here-pay-here lots",
+                    "15%–29%+",
+                    "Last resort; predatory for most buyers",
+                  ],
+                ].map((row, i) => (
+                  <tr key={i}>
+                    {row.map((cell, j) => (
+                      <td key={j} className="dark:text-slate-100">
+                        {cell}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           <div className="aside-callout">
             Getting pre-approved from your credit union or bank before going to
             the dealership is one of the most powerful moves a car buyer can
@@ -875,33 +892,35 @@ M ≈ $481.23/month`}</pre>
             loan. Here&apos;s the math on a $28,000 loan at 7.5% APR over 60
             months ($562/month standard payment):
           </p>
-          <table className="styled-table styled-table-plain mb-5">
-            <thead>
-              <tr>
-                <th className="dark:text-slate-100">Strategy</th>
-                <th className="dark:text-slate-100">Payoff Time</th>
-                <th className="dark:text-slate-100">Total Interest</th>
-                <th className="dark:text-slate-100">Savings</th>
-              </tr>
-            </thead>
-            <tbody>
-              {[
-                ["Standard $562/month", "60 months", "$5,720", "—"],
-                ["Round up to $600/month", "56 months", "$5,230", "$490"],
-                ["+$100/month extra", "53 months", "$4,780", "$940"],
-                ["One extra payment per year", "56 months", "$5,180", "$540"],
-                ["+$200/month extra", "47 months", "$4,060", "$1,660"],
-              ].map((row, i) => (
-                <tr key={i}>
-                  {row.map((cell, j) => (
-                    <td key={j} className="dark:text-slate-100">
-                      {cell}
-                    </td>
-                  ))}
+          <div className="overflow-x-auto w-full mb-5 [-webkit-overflow-scrolling:touch]">
+            <table className="styled-table styled-table-plain mb-0">
+              <thead>
+                <tr>
+                  <th className="dark:text-slate-100">Strategy</th>
+                  <th className="dark:text-slate-100">Payoff Time</th>
+                  <th className="dark:text-slate-100">Total Interest</th>
+                  <th className="dark:text-slate-100">Savings</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {[
+                  ["Standard $562/month", "60 months", "$5,720", "—"],
+                  ["Round up to $600/month", "56 months", "$5,230", "$490"],
+                  ["+$100/month extra", "53 months", "$4,780", "$940"],
+                  ["One extra payment per year", "56 months", "$5,180", "$540"],
+                  ["+$200/month extra", "47 months", "$4,060", "$1,660"],
+                ].map((row, i) => (
+                  <tr key={i}>
+                    {row.map((cell, j) => (
+                      <td key={j} className="dark:text-slate-100">
+                        {cell}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </section>
 
         <hr className="rule-divider" />
@@ -921,36 +940,38 @@ M ≈ $481.23/month`}</pre>
             choose to finance the tax, it becomes part of your loan balance and
             accrues interest.
           </p>
-          <table className="styled-table styled-table-plain mb-5">
-            <thead>
-              <tr>
-                <th className="dark:text-slate-100">State</th>
-                <th className="dark:text-slate-100">State Sales Tax</th>
-                <th className="dark:text-slate-100">Tax on $30,000 Car</th>
-                <th className="dark:text-slate-100">Notes</th>
-              </tr>
-            </thead>
-            <tbody>
-              {[
-                ["Oregon", "0%", "$0", "No sales tax"],
-                ["Montana", "0%", "$0", "No sales tax"],
-                ["North Carolina", "3%", "$900", "Capped at 3%"],
-                ["Texas", "6.25%", "$1,875", "Standard rate"],
-                ["California", "7.25%+", "$2,175+", "County additions apply"],
-                ["Tennessee", "7%", "$2,100", "Plus local rates"],
-                ["New York", "4%+", "$1,200+", "NYC adds up to 4.875%"],
-                ["Illinois", "6.25%", "$1,875", "Plus local tax"],
-              ].map((row, i) => (
-                <tr key={i}>
-                  {row.map((cell, j) => (
-                    <td key={j} className="dark:text-slate-100">
-                      {cell}
-                    </td>
-                  ))}
+          <div className="overflow-x-auto w-full mb-5 [-webkit-overflow-scrolling:touch]">
+            <table className="styled-table styled-table-plain mb-0">
+              <thead>
+                <tr>
+                  <th className="dark:text-slate-100">State</th>
+                  <th className="dark:text-slate-100">State Sales Tax</th>
+                  <th className="dark:text-slate-100">Tax on $30,000 Car</th>
+                  <th className="dark:text-slate-100">Notes</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {[
+                  ["Oregon", "0%", "$0", "No sales tax"],
+                  ["Montana", "0%", "$0", "No sales tax"],
+                  ["North Carolina", "3%", "$900", "Capped at 3%"],
+                  ["Texas", "6.25%", "$1,875", "Standard rate"],
+                  ["California", "7.25%+", "$2,175+", "County additions apply"],
+                  ["Tennessee", "7%", "$2,100", "Plus local rates"],
+                  ["New York", "4%+", "$1,200+", "NYC adds up to 4.875%"],
+                  ["Illinois", "6.25%", "$1,875", "Plus local tax"],
+                ].map((row, i) => (
+                  <tr key={i}>
+                    {row.map((cell, j) => (
+                      <td key={j} className="dark:text-slate-100">
+                        {cell}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
 
           <h3 className="text-xl font-bold text-slate-800 dark:text-slate-100 mb-3">
             Leasing vs. Financing: The Core Trade-Off
@@ -961,38 +982,40 @@ M ≈ $481.23/month`}</pre>
             or start over. Financing costs more per month but you own the car at
             payoff — a real asset with resale value.
           </p>
-          <table className="styled-table styled-table-plain mb-5">
-            <thead>
-              <tr>
-                <th className="dark:text-slate-100">Factor</th>
-                <th className="dark:text-slate-100">Leasing</th>
-                <th className="dark:text-slate-100">Financing</th>
-              </tr>
-            </thead>
-            <tbody>
-              {[
-                ["Monthly cost", "Lower", "Higher"],
-                ["Ownership at end", "No (unless buyout)", "Yes"],
-                ["Mileage limit", "Typically 10–15K/yr", "None"],
-                ["Customization", "Very limited", "Unlimited"],
-                [
-                  "Insurance required",
-                  "Full coverage",
-                  "Full coverage (financed)",
-                ],
-                ["Best for", "New car every 3 yrs", "Long-term ownership"],
-                ["Equity built", "None", "Yes — grows each payment"],
-              ].map((row, i) => (
-                <tr key={i}>
-                  {row.map((cell, j) => (
-                    <td key={j} className="dark:text-slate-100">
-                      {cell}
-                    </td>
-                  ))}
+          <div className="overflow-x-auto w-full mb-5 [-webkit-overflow-scrolling:touch]">
+            <table className="styled-table styled-table-plain mb-0">
+              <thead>
+                <tr>
+                  <th className="dark:text-slate-100">Factor</th>
+                  <th className="dark:text-slate-100">Leasing</th>
+                  <th className="dark:text-slate-100">Financing</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {[
+                  ["Monthly cost", "Lower", "Higher"],
+                  ["Ownership at end", "No (unless buyout)", "Yes"],
+                  ["Mileage limit", "Typically 10–15K/yr", "None"],
+                  ["Customization", "Very limited", "Unlimited"],
+                  [
+                    "Insurance required",
+                    "Full coverage",
+                    "Full coverage (financed)",
+                  ],
+                  ["Best for", "New car every 3 yrs", "Long-term ownership"],
+                  ["Equity built", "None", "Yes — grows each payment"],
+                ].map((row, i) => (
+                  <tr key={i}>
+                    {row.map((cell, j) => (
+                      <td key={j} className="dark:text-slate-100">
+                        {cell}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
 
           <h3 className="text-xl font-bold text-slate-800 dark:text-slate-100 mb-3">
             Refinancing an Auto Loan

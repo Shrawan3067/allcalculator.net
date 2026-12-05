@@ -131,11 +131,11 @@ export default function Page() {
         {/* ——— HERO HEADER ——— */}
         <div className="relative pt-6 pb-4 border-b border-slate-100 dark:border-slate-800">
           <div className="space-y-3">
-            <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight flex items-center gap-3">
-              <span className="w-10 h-10 rounded-xl bg-indigo-600 dark:bg-indigo-500 text-white flex items-center justify-center text-lg shadow-sm">
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight flex items-center gap-2.5 sm:gap-3">
+              <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-indigo-600 dark:bg-indigo-500 text-white flex items-center justify-center text-base sm:text-lg shadow-sm flex-shrink-0">
                 <i className="fas fa-car" aria-hidden="true" />
               </span>
-              Auto Loan Calculator
+              <span>Auto Loan Calculator</span>
             </h1>
 
             <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-3xl leading-relaxed">
@@ -160,7 +160,7 @@ export default function Page() {
 
         {/* ——— RELATED CALCULATORS ——— */}
         <section className="pt-8 border-t border-slate-200 dark:border-slate-800">
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
             <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <i className="fas fa-calculator text-indigo-600 dark:text-indigo-400 text-sm" />
               Related Financial Calculators
